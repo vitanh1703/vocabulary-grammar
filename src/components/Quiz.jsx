@@ -231,6 +231,13 @@ export default function Quiz({ title, questions, backHref, showTopic = false, em
         })}
       </div>
 
+      {!answered && (
+        <p className="kbd-hint">
+          Phím tắt: <kbd>1</kbd>–<kbd>{Math.min(q.options.length, 8)}</kbd> hoặc <kbd>A</kbd>–
+          <kbd>{LETTERS[Math.min(q.options.length, 8) - 1]}</kbd> chọn đáp án · <kbd>Enter</kbd> câu tiếp theo
+        </p>
+      )}
+
       {answered && (
         <div ref={explainRef} aria-live="polite">
           <Explanation q={q} chosen={q.options[chosen]} />

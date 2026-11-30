@@ -61,13 +61,18 @@ const cleanTitle = (text) => text.replace(/[*`]/g, '').trim()
 const joinText = (a, b) => (a ? `${a} ${b}` : b)
 const short = (text) => (text.length > 48 ? `${text.slice(0, 48)}…` : text)
 
+/** "🎓 Từ Vựng Oxford" → { icon: '🎓', title: 'Từ Vựng Oxford' } */
+function splitIcon(heading) {
+  const m = LEADING_EMOJI.exec(heading)
+  const title = cleanTitle(m ? heading.slice(m[0].length) : heading) || cleanTitle(heading)
+  return { icon: m ? m[1] : '', title }
+}
+
 /** Tạo chủ đề với ID duy nhất (dùng chung cho mọi file cùng loại). */
 function topicFactory() {
   const used = new Set(['all']) // "all" dành cho route "học tất cả"
   return (heading, file) => {
-    const m = LEADING_EMOJI.exec(heading)
-    const icon = m ? m[1] : ''
-    const title = cleanTitle(m ? heading.slice(m[0].length) : heading) || cleanTitle(heading)
+    const { icon, title } = splitIcon(heading)
     const base = slugify(title)
     let id = base
     for (let n = 2; used.has(id); n++) id = `${base}-${n}`
@@ -103,27 +108,51 @@ const VOCAB_KEYS = buildAliases({
 })
 
 /**
+ * Cây từ vựng: `# Nhóm` → `## Bộ thẻ` → `### từ`.
+ * Nhiều file cùng tên nhóm (#) được gộp vào một nhóm. Bộ thẻ chưa có từ vẫn được giữ (hiện "Chưa có từ").
+ * Nhóm và bộ thẻ dùng chung không gian ID (đều mở được bằng #/vocab/<id>).
+ *
  * @param {{name: string, text: string}[]} files
- * @returns {{topics: object[], words: object[], byId: Map<string, object>, warnings: string[]}}
+ * @returns {{categories: object[], topics: object[], words: object[], byId: Map<string, object>, warnings: string[]}}
  */
 export function parseVocabFiles(files) {
   const newTopic = topicFactory()
+  const categories = []
+  const categoryByKey = new Map()
   const topics = []
   const warnings = []
-  const firstSeen = new Map()
+
+  const getCategory = (heading, file) => {
+    const { icon, title } = splitIcon(heading)
+    const key = title.toLowerCase()
+    const existing = categoryByKey.get(key)
+    if (existing) {
+      if (!existing.icon && icon) existing.icon = icon
+      return existing
+    }
+    const category = { ...newTopic(heading, file), decks: [] }
+    categoryByKey.set(key, category)
+    categories.push(category)
+    return category
+  }
 
   for (const { name, text } of files) {
+    let category = null
     let topic = null
     let word = null
     const warn = (line, msg) => warnings.push(`${name}:${line} – ${msg}`)
 
-    const ensureTopic = () => {
-      if (!topic) {
-        topic = { ...newTopic('Chung', name), words: [] }
-        topics.push(topic)
-      }
+    const ensureCategory = () => category || (category = getCategory('Khác', name))
+
+    const addTopic = (heading) => {
+      const c = ensureCategory()
+      topic = { ...newTopic(heading, name), categoryId: c.id, words: [] }
+      c.decks.push(topic)
+      topics.push(topic)
       return topic
     }
+
+    const ensureTopic = () => topic || addTopic('Chung')
 
     const finishWord = () => {
       if (!word) return
@@ -136,10 +165,8 @@ export function parseVocabFiles(files) {
       }
       const owner = w.topic
       delete w.topic
+      // Cùng một từ ở nhiều bộ thẻ (Oxford, TOEIC…) là bình thường: không cảnh báo, các mục dùng chung tiến độ
       w.id = slugify(w.word)
-      const where = `${name}:${w.line}`
-      if (firstSeen.has(w.id)) warn(w.line, `từ "${w.word}" bị trùng với ${firstSeen.get(w.id)}; hai mục dùng chung tiến độ.`)
-      else firstSeen.set(w.id, where)
       owner.words.push(w)
     }
 
@@ -152,10 +179,13 @@ export function parseVocabFiles(files) {
         const level = heading[1].length
         const value = heading[2].trim()
         finishWord()
-        if (level === 1) return
+        if (level === 1) {
+          category = getCategory(value, name)
+          topic = null
+          return
+        }
         if (level === 2) {
-          topic = { ...newTopic(value, name), words: [] }
-          topics.push(topic)
+          addTopic(value)
           return
         }
         const t = ensureTopic()
@@ -175,7 +205,9 @@ export function parseVocabFiles(files) {
       }
 
       if (!word) {
-        if (topic && QUOTE.test(line)) topic.description = joinText(topic.description, line.replace(QUOTE, '').trim())
+        // "> mô tả": ngay dưới ## là mô tả bộ thẻ, ngay dưới # là mô tả nhóm
+        const owner = topic || category
+        if (owner && QUOTE.test(line)) owner.description = joinText(owner.description, line.replace(QUOTE, '').trim())
         return
       }
       if (!line.trim()) return
@@ -215,7 +247,11 @@ export function parseVocabFiles(files) {
       words.push(w)
     }
   }
-  return { topics: topics.filter((t) => t.words.length), words, byId, warnings }
+  // Danh sách từ (không trùng) của cả nhóm, để học "cả nhóm"
+  for (const c of categories) {
+    c.words = [...new Map(c.decks.flatMap((d) => d.words).map((w) => [w.id, w])).values()]
+  }
+  return { categories: categories.filter((c) => c.decks.length), topics, words, byId, warnings }
 }
 
 // ---------------------------------------------------------------------------

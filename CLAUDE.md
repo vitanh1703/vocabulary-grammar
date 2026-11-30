@@ -9,7 +9,10 @@ Hướng dẫn cho người dùng và người soạn bài: `README.md`. File n�
 - Xong: trang chủ (streak, thống kê, lịch 7 ngày), thẻ từ vựng lật 3D + đánh giá Chưa nhớ/Hơi nhớ/Đã thuộc (Leitner),
   trắc nghiệm ngữ pháp có giải thích đúng/sai, ôn tập (từ đến hạn, câu làm sai, lọc theo mức nhớ), cài đặt (theme,
   giọng en-US/en-GB, tốc độ, tự phát âm, xuất/nhập/xoá tiến độ), PWA offline + thông báo cập nhật, Docker.
-- Dữ liệu mẫu: 15 từ (3 chủ đề), 10 câu ngữ pháp (3 chủ đề).
+  Responsive: điện thoại / tablet / máy tính (sidebar).
+- Từ vựng: **chưa có từ nào** — chỉ có khung 8 nhóm / 21 bộ thẻ (Thông dụng, Oxford, TOEIC, IELTS, Ôn thi học thuật,
+  SAT, TOEFL, Theo chủ đề). Người dùng tự thêm từ; không tự ý thêm từ mẫu vào `data/vocab/`.
+- Ngữ pháp: 10 câu mẫu (3 chủ đề).
 
 ## 2. Tech stack
 
@@ -29,7 +32,8 @@ Theo khuôn dự án mẫu `blockchain/frontend` (xem mục 10). Node 20.19+ (Cl
 ## 4. Cấu trúc
 
 ```text
-data/vocab/*.md, data/grammar/*.md   Bài học (Markdown) — gom lúc build, sắp theo tên file, bỏ qua file "_*.md"
+data/vocab/<nhóm>/<bộ>.md            Từ vựng (Markdown): thư mục = nhóm (chỉ để sắp xếp), file = bộ thẻ
+data/grammar/*.md                    Ngữ pháp. Cả hai gom lúc build (kể cả thư mục con), sắp theo đường dẫn, bỏ qua "_*.md"
 public/                              manifest.json, sw.js, _headers (Cloudflare), icons/
 src/main.jsx                         Điểm vào
 src/App.jsx                          Khung app + chọn màn hình theo route (component Screen)
@@ -56,9 +60,13 @@ Dockerfile, nginx.conf, .dockerignore
 
 - **Nội dung**: `data.js` dùng `import.meta.glob(..., { query: '?raw', eager: true })` → nội dung nằm trong bundle JS,
   có sẵn khi offline. Sửa bài học = build lại (Cloudflare tự build mỗi lần push). Không fetch file `.md` lúc chạy.
-- **Định tuyến**: hash (`#/vocab`, `#/vocab/<topicId>`, `#/grammar/<topicId>`, `#/review/vocab[/again|hard|known]`,
-  `#/review/grammar`, `#/settings`). Danh sách route ở `ROUTES` trong `router.js`. Route `session: true` ẩn TopBar và
-  BottomNav. `topicId = 'all'` là "học tất cả" nên parser không cấp ID `all` cho chủ đề.
+- **Cây từ vựng**: `parseVocabFiles` trả về `{ categories, topics, words, byId, warnings }`. `categories[]` (nhóm, từ
+  `#`) chứa `decks[]` (bộ thẻ, từ `##`) và `words` (từ không trùng của cả nhóm). `topics` = danh sách phẳng mọi bộ thẻ,
+  **kể cả bộ trống** (UI hiện "Chưa có từ", không bấm được). Nhóm trùng tên giữa các file được gộp. Nhóm và bộ thẻ
+  dùng chung không gian ID. Ngữ pháp vẫn phẳng (`#` bị bỏ qua, `##` = chủ đề, bộ trống bị lọc bỏ).
+- **Định tuyến**: hash (`#/vocab`, `#/vocab/<deckId | categoryId | all>`, `#/grammar/<topicId | all>`,
+  `#/review/vocab[/again|hard|known]`, `#/review/grammar`, `#/settings`). Danh sách route ở `ROUTES` trong `router.js`.
+  Route `session: true` ẩn TopBar và BottomNav. `all` = "học tất cả" nên parser không cấp ID `all`.
   `App` đặt `key={route.path}` cho trang → đổi route là mount lại component.
 - **State** (`store.js`): một object bất biến, lưu ở localStorage khoá `vg:v1`:
   `{ version, settings, vocab: {[wordId]: {status, box, due, reviews, last}}, grammar: {[qid]: {attempts, correct, everCorrect, last}}, activity: {'YYYY-MM-DD': n} }`.
@@ -71,7 +79,7 @@ Dockerfile, nginx.conf, .dockerignore
   "Tiến độ ngữ pháp" = số câu `everCorrect`. "Câu làm sai" = lần trả lời gần nhất sai.
 - **Phiên học** (`Flashcards`, `Quiz`): chốt danh sách vào state lúc mount (`useState(words)`), không phụ thuộc prop
   về sau, vì đánh giá xong thì danh sách "đến hạn" ở component cha thay đổi.
-- **ID tiến độ**: từ = `slugify(word)` (trùng từ ở nhiều chủ đề thì dùng chung tiến độ); câu hỏi =
+- **ID tiến độ**: từ = `slugify(word)` (trùng từ ở nhiều bộ thẻ là bình thường, không cảnh báo, dùng chung tiến độ); câu hỏi =
   `q + FNV-1a(prompt | các đáp án)`. Sửa chữ trong câu hỏi/đáp án = câu mới, mất tiến độ câu đó. Ghi rõ điều này
   khi người dùng hỏi về sửa dữ liệu.
 
@@ -88,14 +96,19 @@ Dockerfile, nginx.conf, .dockerignore
   chưa escape vào `dangerouslySetInnerHTML`.
 - CSS: token màu khai báo trên `:root`, ghi đè ở `:root[data-theme='dark']` (đặt **sau** các khối
   `data-seasonal-theme`). Nền của phần tử nằm trực tiếp trên nền trang (đáp án, ô giải thích) phải dùng màu đặc, không
-  dùng rgba, nếu không chấm trang trí của nền sẽ lộ ra ở dark mode. Mobile-first: khung tối đa 480px, vùng chạm ≥ 44px,
-  có tính `env(safe-area-inset-*)`.
+  dùng rgba, nếu không chấm trang trí của nền sẽ lộ ra ở dark mode. Vùng chạm ≥ 44px, có tính `env(safe-area-inset-*)`.
+- Responsive (mobile-first, breakpoint cuối `App.css`): < 640px điện thoại (`--content-w` 480, thanh dưới);
+  ≥ 640px tablet (760, danh sách và đáp án 2 cột); ≥ 900px Cài đặt 2 cột (CSS columns); ≥ 1024px máy tính —
+  **sidebar dựng bằng CSS từ chính `TopBar` + `BottomNav`** (không có component sidebar riêng; `.app::before` là nền
+  sidebar), lưới cho `.home` / `.review-layout` / `.settings-grid`. Màn học (`.is-session`) luôn căn giữa, không sidebar.
+  Hover và `.kbd-hint` chỉ bật trong `@media (hover: hover) and (pointer: fine)`.
 - Hạn chế thêm thư viện; cần gì nhỏ thì tự viết trong `src/lib/`.
 
 ## 7. Bài học Markdown
 
 - Cú pháp đầy đủ ở README (mục "Thêm từ vựng", "Thêm câu hỏi ngữ pháp"); parser ở `src/lib/content.js`.
-- Từ vựng: `## chủ đề` → `### từ` → `- khoá: giá trị` (`meaning` bắt buộc; khoá tiếng Việt cũng nhận qua `VOCAB_KEYS`).
+- Từ vựng: `# nhóm` → `## bộ thẻ` → `### từ` → `- khoá: giá trị` (`meaning` bắt buộc; khoá tiếng Việt cũng nhận qua
+  `VOCAB_KEYS`). `>` ngay dưới `#` = mô tả nhóm, dưới `##` = mô tả bộ thẻ. Thiếu `#` → nhóm "Khác".
 - Ngữ pháp: `### câu hỏi` → `- [x]`/`- [ ]` (đúng 1 `[x]`, ≥ 2 đáp án) → dòng thụt 2 dấu cách = ghi chú cho đáp án
   ngay trên → đoạn văn sau đó = giải thích chung (bỏ tiền tố `Giải thích:`).
 - Mục sai định dạng bị bỏ qua kèm cảnh báo `file:dòng – lý do`. Cảnh báo hiện ở `npm test`, terminal dev/build và mục
@@ -117,7 +130,8 @@ Dockerfile, nginx.conf, .dockerignore
 ## 9. Kiểm tra trước khi báo xong
 
 1. `npm test` và `npm run lint` sạch, `npm run build` thành công (`[data] … 0 cảnh báo`).
-2. Đổi giao diện: xem ở khổ điện thoại (~390px) cả sáng lẫn tối. Đổi SW/PWA: thử qua `npm run preview`
+2. Đổi giao diện: xem ở 390px (điện thoại), 820px (tablet), 1440px (máy tính), cả sáng lẫn tối, không được có cuộn
+   ngang. Đổi SW/PWA: thử qua `npm run preview`
    (DevTools → Application → Service Workers, rồi bật Offline và tải lại).
 3. Đổi Dockerfile/nginx: `docker build -t hoc-tieng-anh . && docker run -p 8080:80 hoc-tieng-anh`.
 

@@ -1,26 +1,63 @@
 // Kiểm tra bộ đọc Markdown và toàn bộ file bài học trong data/. Chạy: npm test
 import assert from 'node:assert/strict'
 import { readFileSync, readdirSync } from 'node:fs'
+import { basename } from 'node:path'
 import { test } from 'node:test'
 import { parseGrammarFiles, parseVocabFiles } from '../src/lib/content.js'
 
-const readFolder = (folder) =>
-  readdirSync(new URL(`../data/${folder}/`, import.meta.url))
-    .filter((n) => n.endsWith('.md') && !n.startsWith('_'))
+// Đọc mọi file .md trong data/<folder>, kể cả thư mục con, bỏ qua file "_*.md"
+const readFolder = (folder) => {
+  const root = new URL(`../data/${folder}/`, import.meta.url)
+  return readdirSync(root, { recursive: true })
+    .map((p) => String(p).split('\\').join('/'))
+    .filter((p) => p.endsWith('.md') && !basename(p).startsWith('_'))
     .sort()
-    .map((n) => ({ name: `${folder}/${n}`, text: readFileSync(new URL(`../data/${folder}/${n}`, import.meta.url), 'utf8') }))
+    .map((p) => ({ name: `${folder}/${p}`, text: readFileSync(new URL(p, root), 'utf8') }))
+}
 
 test('mọi file trong data/ đúng định dạng (không có cảnh báo)', () => {
   const vocab = parseVocabFiles(readFolder('vocab'))
   const grammar = parseGrammarFiles(readFolder('grammar'))
   assert.deepEqual([...vocab.warnings, ...grammar.warnings], [])
-  assert.ok(vocab.words.length > 0, 'chưa có từ vựng nào')
-  assert.ok(grammar.questions.length > 0, 'chưa có câu ngữ pháp nào')
+  for (const t of vocab.topics) assert.ok(t.categoryId, `bộ thẻ "${t.title}" chưa thuộc nhóm nào`)
   for (const q of grammar.questions) assert.equal(q.options.filter((o) => o.correct).length, 1, q.prompt)
 })
 
+test('cây từ vựng: # nhóm → ## bộ thẻ, gộp nhóm trùng tên giữa các file, giữ bộ thẻ trống', () => {
+  const files = [
+    { name: 'vocab/oxford/a1.md', text: '# 🎓 Từ Vựng Oxford\n> Mô tả nhóm\n\n## Oxford A1\n> Bộ A1\n\n### cat\n- meaning: con mèo' },
+    { name: 'vocab/oxford/a2.md', text: '# Từ Vựng Oxford\n\n## Oxford A2\n> Chưa có từ' },
+    { name: 'vocab/ielts/basic.md', text: '# 🌏 Từ Vựng IELTS\n## IELTS cơ bản\n### dog\n- meaning: con chó\n### cat\n- meaning: con mèo' },
+    { name: 'vocab/khong-nhom.md', text: '## Lẻ\n### bird\n- meaning: con chim' },
+  ]
+  const { categories, topics, words, warnings } = parseVocabFiles(files)
+  assert.deepEqual(warnings, [], 'từ trùng giữa các bộ thẻ (cat) không phải lỗi')
+  assert.deepEqual(
+    categories.map((c) => [c.icon, c.title, c.description, c.decks.map((d) => d.title)]),
+    [
+      ['🎓', 'Từ Vựng Oxford', 'Mô tả nhóm', ['Oxford A1', 'Oxford A2']],
+      ['🌏', 'Từ Vựng IELTS', '', ['IELTS cơ bản']],
+      ['', 'Khác', '', ['Lẻ']],
+    ],
+  )
+  assert.equal(topics.length, 4)
+  assert.equal(topics[1].words.length, 0, 'bộ thẻ trống vẫn được giữ')
+  assert.equal(topics[0].description, 'Bộ A1')
+  assert.equal(topics[0].categoryId, categories[0].id)
+  assert.deepEqual(
+    words.map((w) => w.id),
+    ['cat', 'dog', 'bird'],
+  )
+  assert.deepEqual(
+    categories[1].words.map((w) => w.id),
+    ['dog', 'cat'],
+  )
+  const ids = [...categories.map((c) => c.id), ...topics.map((t) => t.id)]
+  assert.equal(new Set(ids).size, ids.length, 'ID nhóm và bộ thẻ không được trùng nhau')
+})
+
 test('đọc từ vựng: chủ đề, emoji, các khoá tiếng Anh lẫn tiếng Việt', () => {
-  const md = `# Bỏ qua tiêu đề cấp 1
+  const md = `# Nhóm thử
 
 ## 🏠 Cuộc sống
 > Mô tả chủ đề

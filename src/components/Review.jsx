@@ -84,84 +84,89 @@ export default function Review() {
         <p className="h-sub">Ôn đúng lúc sắp quên để nhớ lâu hơn.</p>
       </header>
 
-      <section className="sheet mt-4 text-center">
-        <div className="big-num">{due.length}</div>
-        <p className="sheet-title">từ đến hạn ôn hôm nay</p>
-        {due.length > 0 ? (
-          <a className="cta mt-3" href="#/review/vocab">
-            ÔN TẬP NGAY
-          </a>
-        ) : (
-          <p className="h-sub mt-2">
-            {next ? (
+      {/* Điện thoại: xếp dọc. Máy tính: cột tóm tắt bên trái (dính khi cuộn) + danh sách từ bên phải */}
+      <div className="review-layout mt-4">
+        <div className="review-side">
+          <section className="sheet text-center">
+            <div className="big-num">{due.length}</div>
+            <p className="sheet-title">từ đến hạn ôn hôm nay</p>
+            {due.length > 0 ? (
+              <a className="cta mt-3" href="#/review/vocab">
+                ÔN TẬP NGAY
+              </a>
+            ) : (
+              <p className="h-sub mt-2">
+                {next ? (
+                  <>
+                    Tuyệt vời! Lượt ôn tiếp theo: <b>{formatDay(next.ts, now)}</b> ({next.count} từ).
+                  </>
+                ) : (
+                  'Hãy học vài từ mới để có lịch ôn tập nhé.'
+                )}
+              </p>
+            )}
+          </section>
+
+          <section className="sheet">
+            <div className="row-between gap-3">
+              <span className="avatar is-gold" aria-hidden="true">
+                🧩
+              </span>
+              <span className="item-main">
+                <span className="item-title">Câu ngữ pháp làm sai</span>
+                <span className="item-meta">
+                  {wrong.length ? `${wrong.length} câu cần làm lại` : 'Không có câu nào, giỏi lắm!'}
+                </span>
+              </span>
+              {wrong.length > 0 && (
+                <a className="btn is-gold btn-sm" href="#/review/grammar">
+                  Làm lại
+                </a>
+              )}
+            </div>
+          </section>
+        </div>
+
+        <section className="review-words">
+          <h2 className="section-label">Danh sách theo mức độ nhớ</h2>
+          <div className="seg mt-2" role="tablist" aria-label="Lọc theo mức độ nhớ">
+            {FILTERS.map((f) => (
+              <button
+                key={f}
+                role="tab"
+                aria-selected={f === filter}
+                className={f === filter ? 'is-active' : ''}
+                onClick={() => choose(f)}
+              >
+                {STATUS[f].label} <span className="seg-count">{counts[f]}</span>
+              </button>
+            ))}
+          </div>
+
+          <div className="mt-3">
+            {list.length ? (
               <>
-                Tuyệt vời! Lượt ôn tiếp theo: <b>{formatDay(next.ts, now)}</b> ({next.count} từ).
+                <a className="btn is-ghost w-full" href={`#/review/vocab/${filter}`}>
+                  <Icon name="cards" /> Ôn {list.length} từ này bằng thẻ
+                </a>
+                <div className="word-list mt-3">
+                  {list.map((w) => (
+                    <WordRow
+                      key={w.id}
+                      word={w}
+                      accent={st.settings.accent}
+                      speaking={speakingKey === w.id}
+                      onSpeak={() => say(w.word, w.id)}
+                    />
+                  ))}
+                </div>
               </>
             ) : (
-              'Hãy học vài từ mới để có lịch ôn tập nhé.'
+              <p className="empty-inline">{EMPTY_TEXT[filter]}</p>
             )}
-          </p>
-        )}
-      </section>
-
-      <section className="sheet mt-4">
-        <div className="row-between gap-3">
-          <span className="avatar is-gold" aria-hidden="true">
-            🧩
-          </span>
-          <span className="item-main">
-            <span className="item-title">Câu ngữ pháp làm sai</span>
-            <span className="item-meta">
-              {wrong.length ? `${wrong.length} câu cần làm lại` : 'Không có câu nào, giỏi lắm!'}
-            </span>
-          </span>
-          {wrong.length > 0 && (
-            <a className="btn is-gold btn-sm" href="#/review/grammar">
-              Làm lại
-            </a>
-          )}
-        </div>
-      </section>
-
-      <section className="mt-6">
-        <h2 className="section-label">Danh sách theo mức độ nhớ</h2>
-        <div className="seg mt-2" role="tablist" aria-label="Lọc theo mức độ nhớ">
-          {FILTERS.map((f) => (
-            <button
-              key={f}
-              role="tab"
-              aria-selected={f === filter}
-              className={f === filter ? 'is-active' : ''}
-              onClick={() => choose(f)}
-            >
-              {STATUS[f].label} <span className="seg-count">{counts[f]}</span>
-            </button>
-          ))}
-        </div>
-
-        <div className="mt-3">
-          {list.length ? (
-            <>
-              <a className="btn is-ghost w-full" href={`#/review/vocab/${filter}`}>
-                <Icon name="cards" /> Ôn {list.length} từ này bằng thẻ
-              </a>
-              <div className="word-list mt-3">
-                {list.map((w) => (
-                  <WordRow
-                    key={w.id}
-                    word={w}
-                    accent={st.settings.accent}
-                    speaking={speakingKey === w.id}
-                    onSpeak={() => say(w.word, w.id)}
-                  />
-                ))}
-              </div>
-            </>
-          ) : (
-            <p className="empty-inline">{EMPTY_TEXT[filter]}</p>
-          )}
-        </div>
-      </section>
+          </div>
+        </section>
+      </div>
     </>
   )
 }

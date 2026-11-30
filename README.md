@@ -2,23 +2,34 @@
 
 Ứng dụng web học từ vựng bằng thẻ ghi nhớ và luyện ngữ pháp tiếng Anh có giải thích chi tiết.
 Chạy 100% trên trình duyệt (không backend, không database), cài được lên màn hình chính điện thoại (PWA) và học offline.
-Bài học được soạn bằng **file Markdown** trong thư mục `data/`.
+Bài học được soạn bằng **file Markdown** trong thư mục `data/`. Giao diện responsive cho điện thoại, tablet và máy tính.
 
-| Trang chủ | Thẻ từ vựng | Ngữ pháp | Ôn tập | Giao diện tối |
-| --- | --- | --- | --- | --- |
-| ![Trang chủ](docs/screenshots/home.png) | ![Thẻ từ vựng](docs/screenshots/flashcard.png) | ![Ngữ pháp](docs/screenshots/quiz.png) | ![Ôn tập](docs/screenshots/review.png) | ![Giao diện tối](docs/screenshots/dark.png) |
+**Điện thoại**
+
+| Trang chủ | Từ vựng (theo nhóm) | Thẻ từ vựng | Ngữ pháp |
+| --- | --- | --- | --- |
+| ![Trang chủ](docs/screenshots/mobile-home.png) | ![Từ vựng](docs/screenshots/mobile-vocab.png) | ![Thẻ từ vựng](docs/screenshots/mobile-flashcard.png) | ![Ngữ pháp](docs/screenshots/mobile-quiz.png) |
+
+**Máy tính**
+
+| Trang chủ | Từ vựng | Ngữ pháp (giao diện tối) |
+| --- | --- | --- |
+| ![Trang chủ](docs/screenshots/desktop-home.png) | ![Từ vựng](docs/screenshots/desktop-vocab.png) | ![Ngữ pháp](docs/screenshots/desktop-quiz-dark.png) |
 
 ## Tính năng
 
 - **Trang chủ**: chuỗi ngày học (streak), số từ đã thuộc, % hoàn thành ngữ pháp, lịch 7 ngày gần đây, nút học tiếp.
-- **Từ vựng**: thẻ lật 3D (mặt trước: từ, phiên âm IPA, nút nghe; mặt sau: nghĩa, từ loại, ví dụ kèm dịch). Tự đánh giá
-  **Chưa nhớ / Hơi nhớ / Đã thuộc** để xếp lịch ôn kiểu Leitner (ôn lại ngay → 1 → 3 → 7 → 14 → 30 → 60 ngày).
+- **Từ vựng**: chia theo cây **Nhóm → Bộ thẻ** (ví dụ: Từ Vựng Oxford → 3000 Oxford Vocabulary A1), học từng bộ
+  hoặc cả nhóm. Thẻ lật 3D (mặt trước: từ, phiên âm IPA, nút nghe; mặt sau: nghĩa, từ loại, ví dụ kèm dịch). Tự đánh
+  giá **Chưa nhớ / Hơi nhớ / Đã thuộc** để xếp lịch ôn kiểu Leitner (ôn lại ngay → 1 → 3 → 7 → 14 → 30 → 60 ngày).
 - **Ngữ pháp**: trắc nghiệm từng câu, thanh tiến trình, chọn xong hiện ngay đúng/sai bằng màu, kèm giải thích
   **vì sao đúng / vì sao sai** bằng tiếng Việt. Có điểm số và nút làm lại các câu sai.
 - **Ôn tập**: từ đến hạn ôn, câu ngữ pháp làm sai, danh sách từ theo mức độ nhớ.
 - **Phát âm**: Web Speech API, chọn giọng Anh-Mỹ (en-US) hoặc Anh-Anh (en-GB), chỉnh tốc độ, tự đọc khi sang thẻ mới.
 - **Cài đặt**: giao diện Sáng/Tối/Theo máy, xuất/nhập tiến độ ra file `.json`, xoá tiến độ, nút cài ứng dụng.
-- **Mobile-first**: khung tối đa 480px (căn giữa trên máy tính), nút ≥ 44px, thanh điều hướng dưới, màu nền đổi theo mùa.
+- **Responsive**: điện thoại dùng thanh điều hướng dưới, nút ≥ 44px. Tablet có nội dung rộng hơn, danh sách 2 cột.
+  Máy tính có sidebar bên trái, trang chủ, ôn tập và cài đặt chia nhiều cột, hiệu ứng rê chuột, gợi ý phím tắt.
+  Màu nền đổi theo mùa.
 
 ## Công nghệ
 
@@ -34,7 +45,7 @@ Bài học được soạn bằng **file Markdown** trong thư mục `data/`.
 /
 ├── index.html                 # Khung HTML, meta PWA
 ├── data/                      # ← BÀI HỌC (Markdown) — sửa ở đây
-│   ├── vocab/*.md             #   từ vựng, mỗi file một hoặc nhiều chủ đề
+│   ├── vocab/<nhóm>/<bộ>.md   #   từ vựng: mỗi thư mục một nhóm, mỗi file một bộ thẻ
 │   └── grammar/*.md           #   câu hỏi ngữ pháp
 ├── public/
 │   ├── manifest.json          # Cấu hình PWA (tên app, icon, màu)
@@ -79,15 +90,41 @@ npm run dev        # http://localhost:5173 — sửa file .md là trang tự c�
 
 ## Thêm từ vựng
 
-Mỗi file trong `data/vocab/` chứa một hoặc nhiều chủ đề. Thêm chủ đề mới = tạo thêm file `.md`, **không cần sửa code**.
+Từ vựng chia theo cây **Nhóm → Bộ thẻ → Từ**. Repo đã có sẵn khung 8 nhóm / 21 bộ thẻ (chưa có từ nào; bộ thẻ trống
+hiện “Chưa có từ” trong app):
 
-- File được sắp theo tên → đặt tiền tố `01-`, `02-`… để chọn thứ tự hiển thị.
+```text
+data/vocab/
+├── 01-thong-dung/           📗 Từ Vựng Tiếng Anh Thông Dụng
+│   ├── 01-1000-common-words.md
+│   └── 02-conversational.md
+├── 02-oxford/               🎓 Từ Vựng Oxford (3000 A1, A2, B1, B2 · 5000 B2, C1)
+├── 03-toeic/                💼 Từ Vựng TOEIC
+├── 04-ielts/                🌏 Từ Vựng IELTS
+├── 05-on-thi-hoc-thuat/     🏫 Từ Vựng Ôn Thi Học Thuật
+├── 06-sat/                  📝 Từ Vựng SAT
+├── 07-toefl/                🗽 Từ Vựng TOEFL
+└── 08-theo-chu-de/          🏷️ Từ Vựng Theo Chủ Đề
+```
+
+**Thêm từ vào bộ thẻ có sẵn:** mở file của bộ đó (ví dụ `data/vocab/02-oxford/01-oxford-3000-a1.md`) và viết thêm các
+khối `### từ` bên dưới. Mỗi file đã có sẵn mẫu trong khối chú thích `<!-- ... -->`.
+
+**Thêm bộ thẻ mới:** tạo file `.md` mới trong thư mục của nhóm. **Thêm nhóm mới:** tạo thư mục mới. Không cần sửa code.
+
+- Thư mục và file được sắp theo tên → đặt tiền tố `01-`, `02-`… để chọn thứ tự hiển thị.
 - File bắt đầu bằng `_` (ví dụ `_nhap.md`) bị bỏ qua, dùng để soạn nháp.
 - Nội dung trong `<!-- ... -->` bị bỏ qua.
+- Bộ thẻ lớn (hàng trăm từ) nên tách thành nhiều file; tên thư mục chỉ để sắp xếp, nhóm được xác định bằng dòng `#`.
+
+Nội dung một file bộ thẻ:
 
 ```markdown
-## 🍜 Ẩm thực
-> Mô tả ngắn cho chủ đề (tuỳ chọn, hiện dưới tên chủ đề)
+# 🍜 Từ Vựng Theo Chủ Đề
+> Mô tả nhóm (tuỳ chọn)
+
+## Ẩm thực
+> Mô tả bộ thẻ (tuỳ chọn, hiện dưới tên bộ thẻ)
 
 ### delicious
 - ipa: /dɪˈlɪʃ.əs/
@@ -107,8 +144,9 @@ Mỗi file trong `data/vocab/` chứa một hoặc nhiều chủ đề. Thêm ch
 
 | Dòng | Ý nghĩa |
 | --- | --- |
-| `## Tên chủ đề` | Bắt đầu chủ đề. Emoji ở đầu (🍜) được dùng làm biểu tượng. |
-| `> ...` | Mô tả chủ đề (tuỳ chọn), đặt ngay dưới tên chủ đề. |
+| `# Tên nhóm` | Nhóm chứa bộ thẻ. Nhiều file cùng tên nhóm được gộp làm một. Emoji ở đầu (🍜) là biểu tượng nhóm. Thiếu dòng này thì bộ thẻ vào nhóm “Khác”. |
+| `## Tên bộ thẻ` | Bắt đầu một bộ thẻ (một file có thể có nhiều bộ). |
+| `> ...` | Mô tả, đặt ngay dưới `#` (mô tả nhóm) hoặc `##` (mô tả bộ thẻ). |
 | `### từ` | Bắt đầu một từ. |
 | `- meaning:` | Nghĩa tiếng Việt — **bắt buộc** (thiếu thì từ bị bỏ qua). |
 | `- ipa:` | Phiên âm (giọng Mỹ). Có hay không có dấu `/…/` đều được. |
@@ -119,8 +157,9 @@ Mỗi file trong `data/vocab/` chứa một hoặc nhiều chủ đề. Thêm ch
 
 - Khoá viết tiếng Việt cũng được: `nghĩa`, `phiên âm`, `loại từ`, `ví dụ`, `dịch`, `ghi chú`.
 - Trong nghĩa, ví dụ, ghi chú có thể dùng `**đậm**`, `*nghiêng*`.
-- Tiến độ học gắn với chính từ (`### delicious`). Đổi cách viết từ thì từ đó được tính là từ mới.
-  Cùng một từ xuất hiện ở hai chủ đề sẽ dùng chung tiến độ.
+- Tiến độ học gắn với chính từ (`### delicious`). Đổi cách viết từ thì từ đó được tính là từ mới. Chuyển từ sang bộ
+  thẻ khác không mất tiến độ. Cùng một từ có mặt ở nhiều bộ thẻ (ví dụ vừa ở Oxford A1 vừa ở 1000 từ thông dụng) là
+  bình thường: các mục đó dùng chung tiến độ, thuộc ở bộ này thì bộ kia cũng tính là đã thuộc.
 
 ## Thêm câu hỏi ngữ pháp
 

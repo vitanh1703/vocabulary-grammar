@@ -8,7 +8,7 @@
   "lang": "vi",
   "dir": "ltr",
   "display": "standalone",
-  "orientation": "portrait",
+  "orientation": "any",
   "background_color": "#fbe3ee",
   "theme_color": "#fbe3ee",
   "categories": ["education"],

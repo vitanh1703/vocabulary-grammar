@@ -51,8 +51,9 @@ function checkContent() {
   const read = (folder) => {
     const dir = resolve('data', folder)
     if (!existsSync(dir)) return []
-    return readdirSync(dir)
-      .filter((n) => n.endsWith('.md') && !n.startsWith('_'))
+    return listFiles(dir)
+      .map((f) => relative(dir, f).split(sep).join('/'))
+      .filter((n) => n.endsWith('.md') && !basename(n).startsWith('_'))
       .sort()
       .map((n) => ({ name: `${folder}/${n}`, text: readFileSync(join(dir, n), 'utf8') }))
   }
@@ -61,7 +62,10 @@ function checkContent() {
     const grammar = parseGrammarFiles(read('grammar'))
     const warnings = [...vocab.warnings, ...grammar.warnings]
     for (const w of warnings) logger.warn(`[data] ${w}`)
-    logger.info(`[data] ${vocab.words.length} từ vựng, ${grammar.questions.length} câu ngữ pháp, ${warnings.length} cảnh báo`)
+    logger.info(
+      `[data] ${vocab.categories.length} nhóm, ${vocab.topics.length} bộ thẻ, ${vocab.words.length} từ vựng, ` +
+        `${grammar.questions.length} câu ngữ pháp, ${warnings.length} cảnh báo`,
+    )
   }
   let logger
   return {

@@ -256,6 +256,9 @@ export default function Flashcards({ title, words, backHref, emptyText = 'Không
             <Icon name="flip" /> Lật thẻ
           </button>
         )}
+        <p className="kbd-hint">
+          Phím tắt: <kbd>Space</kbd> lật thẻ · <kbd>1</kbd> <kbd>2</kbd> <kbd>3</kbd> đánh giá · <kbd>S</kbd> nghe
+        </p>
       </div>
     </div>
   )

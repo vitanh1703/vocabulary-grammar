@@ -42,8 +42,12 @@ function Screen({ route, st }) {
     case 'vocab':
       return <VocabTopics />
     case 'vocab-session': {
-      const topic = param === 'all' ? { title: 'Tất cả từ vựng', words: vocab.words } : vocab.topics.find((t) => t.id === param)
-      if (!topic) return NOT_FOUND('#/vocab', 'Về danh sách chủ đề')
+      // ID có thể là "all", một bộ thẻ, hoặc cả một nhóm (học mọi bộ thẻ trong nhóm)
+      const topic =
+        param === 'all'
+          ? { title: 'Tất cả từ vựng', words: vocab.words }
+          : vocab.topics.find((t) => t.id === param) || vocab.categories.find((c) => c.id === param)
+      if (!topic) return NOT_FOUND('#/vocab', 'Về danh sách bộ thẻ')
       return <Flashcards title={topic.title} words={topic.words} backHref="#/vocab" />
     }
     case 'grammar':

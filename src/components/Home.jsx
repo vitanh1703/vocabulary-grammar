@@ -52,25 +52,27 @@ export default function Home() {
   })
 
   return (
-    <>
-      <section className="banner" aria-label="Học tiếng Anh mỗi ngày">
-        <div className="banner-emoji" aria-hidden="true">
-          📚
+    // Điện thoại: 1 cột. Máy tính: lưới 2 cột (xem .home trong App.css)
+    <div className="home">
+      <section className="home-hero">
+        <div className="banner" aria-label="Học tiếng Anh mỗi ngày">
+          <div className="banner-emoji" aria-hidden="true">
+            📚
+          </div>
+          <div className="banner-main">HỌC TIẾNG ANH</div>
+          <div className="banner-sub">MỖI NGÀY</div>
         </div>
-        <div className="banner-main">HỌC TIẾNG ANH</div>
-        <div className="banner-sub">MỖI NGÀY</div>
+        <p className="greeting">{greeting(new Date(now).getHours())} 👋</p>
+        <p className="h-sub text-center">{motivation}</p>
       </section>
 
-      <p className="greeting">{greeting(new Date(now).getHours())} 👋</p>
-      <p className="h-sub text-center">{motivation}</p>
-
-      <div className="stats mt-4">
+      <div className="stats home-stats">
         <Stat emoji="🔥" value={streak} label="Chuỗi ngày" />
         <Stat emoji="⭐" value={counts.known} unit={`/${total}`} label="Từ đã thuộc" />
         <Stat emoji="🧩" value={pct(gDone, gTotal)} unit="%" label="Ngữ pháp" />
       </div>
 
-      <section className="sheet mt-4 text-center">
+      <section className="sheet home-cta text-center">
         {due > 0 ? (
           <>
             <p className="cta-text">
@@ -91,7 +93,7 @@ export default function Home() {
           </>
         ) : (
           <>
-            <p className="cta-text">Không có từ nào cần ôn lúc này 🎉</p>
+            <p className="cta-text">{total ? 'Không có từ nào cần ôn lúc này 🎉' : 'Chưa có từ vựng nào, luyện ngữ pháp trước nhé!'}</p>
             <a className="cta is-green" href="#/grammar">
               LUYỆN NGỮ PHÁP
             </a>
@@ -99,7 +101,7 @@ export default function Home() {
         )}
       </section>
 
-      <section className="sheet mt-4">
+      <section className="sheet home-week">
         <div className="row-between">
           <h2 className="sheet-title">7 ngày gần đây</h2>
           <span className={`chip ${today ? 'is-on' : ''}`}>{today ? 'Hôm nay ✓' : 'Hôm nay chưa học'}</span>
@@ -114,7 +116,7 @@ export default function Home() {
         </div>
       </section>
 
-      <div className="grid-2 mt-4">
+      <div className="grid-2 home-tiles">
         <a className="tile" href="#/vocab">
           <span className="tile-icon is-blue">
             <Icon name="cards" />
@@ -140,6 +142,6 @@ export default function Home() {
           </span>
         </a>
       </div>
-    </>
+    </div>
   )
 }

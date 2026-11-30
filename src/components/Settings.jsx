@@ -139,148 +139,151 @@ export default function Settings() {
         </p>
       )}
 
-      <section className="sheet mt-4">
-        <h2 className="section-label">Giao diện</h2>
-        <Segmented
-          label="Chế độ màu"
-          value={s.theme}
-          onChange={(theme) => updateSettings({ theme })}
-          options={[
-            ['light', '☀️ Sáng'],
-            ['dark', '🌙 Tối'],
-            ['system', '📱 Theo máy'],
-          ]}
-        />
-      </section>
+      {/* Điện thoại: 1 cột. Máy tính: 2 cột kiểu masonry (xem .settings-grid trong App.css) */}
+      <div className="settings-grid mt-4">
+        <section className="sheet">
+          <h2 className="section-label">Giao diện</h2>
+          <Segmented
+            label="Chế độ màu"
+            value={s.theme}
+            onChange={(theme) => updateSettings({ theme })}
+            options={[
+              ['light', '☀️ Sáng'],
+              ['dark', '🌙 Tối'],
+              ['system', '📱 Theo máy'],
+            ]}
+          />
+        </section>
 
-      <section className="sheet mt-4">
-        <h2 className="section-label">Phát âm</h2>
-        {!supported && <p className="note is-warn mt-2">Trình duyệt này không hỗ trợ đọc phát âm (Web Speech API).</p>}
-        <Segmented
-          label="Giọng đọc"
-          value={s.accent}
-          onChange={(accent) => {
-            updateSettings({ accent })
-            say(SAMPLE_SENTENCE, 'test')
-          }}
-          options={[
-            ['en-US', 'Anh – Mỹ (US)'],
-            ['en-GB', 'Anh – Anh (UK)'],
-          ]}
-        />
-        <p className="voice-name mt-2">
-          Giọng đọc: <span>{supported ? voiceLabel(s.accent) || 'giọng mặc định của máy' : 'không khả dụng'}</span>
-        </p>
-        <div className="row">
-          <label htmlFor="rate" className="row-label">
-            Tốc độ đọc
-          </label>
-          <output htmlFor="rate" className="row-value">
-            {s.rate.toFixed(1)}×
-          </output>
-        </div>
-        <input
-          id="rate"
-          className="range"
-          type="range"
-          min="0.6"
-          max="1.2"
-          step="0.1"
-          value={s.rate}
-          onChange={(e) => updateSettings({ rate: Number(e.target.value) })}
-          onPointerUp={() => say(SAMPLE_SENTENCE, 'test')}
-          onKeyUp={() => say(SAMPLE_SENTENCE, 'test')}
-        />
-        <div className="row">
-          <label htmlFor="auto-speak" className="row-label">
-            Tự động phát âm
-            <small>Đọc từ ngay khi chuyển sang thẻ mới</small>
-          </label>
-          <span className="switch">
-            <input
-              type="checkbox"
-              id="auto-speak"
-              checked={s.autoSpeak}
-              onChange={(e) => updateSettings({ autoSpeak: e.target.checked })}
-            />
-            <span />
-          </span>
-        </div>
-        <button
-          className={`btn is-ghost w-full mt-3 ${speakingKey === 'test' ? 'is-speaking' : ''}`}
-          onClick={() => say(SAMPLE_SENTENCE, 'test')}
-          disabled={!supported}
-        >
-          <Icon name="volume" /> Nghe thử
-        </button>
-      </section>
-
-      <section className="sheet mt-4">
-        <h2 className="section-label">Sao lưu tiến độ</h2>
-        <p className="h-sub mt-1">
-          Tiến độ chỉ lưu trên thiết bị này. Hãy xuất file để chuyển sang máy khác hoặc phòng khi xoá dữ liệu trình duyệt.
-        </p>
-        <div className="grid-2 mt-3">
-          <button className="btn is-primary" onClick={() => downloadBackup(pwa.ios)}>
-            <Icon name="download" /> Xuất file
-          </button>
-          <button className="btn is-gold" onClick={() => fileRef.current?.click()}>
-            <Icon name="upload" /> Nhập file
-          </button>
-        </div>
-        <input ref={fileRef} type="file" accept=".json,application/json" hidden onChange={onFileChosen} />
-        <button className="btn is-danger-soft w-full mt-3" onClick={() => setDialog({ kind: 'reset' })}>
-          <Icon name="trash" /> Xoá toàn bộ tiến độ
-        </button>
-      </section>
-
-      <section className="sheet mt-4">
-        <h2 className="section-label">Nội dung bài học</h2>
-        <ul className="kv mt-1">
-          <li>
-            <span>Từ vựng</span>
-            <b>
-              {vocab.words.length} từ · {vocab.topics.length} chủ đề
-            </b>
-          </li>
-          <li>
-            <span>Ngữ pháp</span>
-            <b>
-              {grammar.questions.length} câu · {grammar.topics.length} chủ đề
-            </b>
-          </li>
-        </ul>
-        <p className="h-sub mt-2">
-          Soạn bằng Markdown trong <code>data/vocab/</code> và <code>data/grammar/</code>.
-        </p>
-        {warnings.length > 0 && (
-          <div className="note is-warn mt-3">
-            <b>{warnings.length} mục sai định dạng đã bị bỏ qua:</b>
-            <ul>
-              {warnings.map((w) => (
-                <li key={w}>{w}</li>
-              ))}
-            </ul>
+        <section className="sheet">
+          <h2 className="section-label">Phát âm</h2>
+          {!supported && <p className="note is-warn mt-2">Trình duyệt này không hỗ trợ đọc phát âm (Web Speech API).</p>}
+          <Segmented
+            label="Giọng đọc"
+            value={s.accent}
+            onChange={(accent) => {
+              updateSettings({ accent })
+              say(SAMPLE_SENTENCE, 'test')
+            }}
+            options={[
+              ['en-US', 'Anh – Mỹ (US)'],
+              ['en-GB', 'Anh – Anh (UK)'],
+            ]}
+          />
+          <p className="voice-name mt-2">
+            Giọng đọc: <span>{supported ? voiceLabel(s.accent) || 'giọng mặc định của máy' : 'không khả dụng'}</span>
+          </p>
+          <div className="row">
+            <label htmlFor="rate" className="row-label">
+              Tốc độ đọc
+            </label>
+            <output htmlFor="rate" className="row-value">
+              {s.rate.toFixed(1)}×
+            </output>
           </div>
-        )}
-      </section>
+          <input
+            id="rate"
+            className="range"
+            type="range"
+            min="0.6"
+            max="1.2"
+            step="0.1"
+            value={s.rate}
+            onChange={(e) => updateSettings({ rate: Number(e.target.value) })}
+            onPointerUp={() => say(SAMPLE_SENTENCE, 'test')}
+            onKeyUp={() => say(SAMPLE_SENTENCE, 'test')}
+          />
+          <div className="row">
+            <label htmlFor="auto-speak" className="row-label">
+              Tự động phát âm
+              <small>Đọc từ ngay khi chuyển sang thẻ mới</small>
+            </label>
+            <span className="switch">
+              <input
+                type="checkbox"
+                id="auto-speak"
+                checked={s.autoSpeak}
+                onChange={(e) => updateSettings({ autoSpeak: e.target.checked })}
+              />
+              <span />
+            </span>
+          </div>
+          <button
+            className={`btn is-ghost w-full mt-3 ${speakingKey === 'test' ? 'is-speaking' : ''}`}
+            onClick={() => say(SAMPLE_SENTENCE, 'test')}
+            disabled={!supported}
+          >
+            <Icon name="volume" /> Nghe thử
+          </button>
+        </section>
 
-      <section className="sheet mt-4">
-        <h2 className="section-label">Ứng dụng</h2>
-        <div className="mt-2">
-          <InstallBox pwa={pwa} />
-        </div>
-        <ul className="kv mt-2">
-          <li>
-            <span>Học offline</span>
-            <b>{OFFLINE_TEXT[pwa.offline]}</b>
-          </li>
-          <li>
-            <span>Phiên bản</span>
-            <b>{__APP_VERSION__}</b>
-          </li>
-        </ul>
-      </section>
+        <section className="sheet">
+          <h2 className="section-label">Sao lưu tiến độ</h2>
+          <p className="h-sub mt-1">
+            Tiến độ chỉ lưu trên thiết bị này. Hãy xuất file để chuyển sang máy khác hoặc phòng khi xoá dữ liệu trình duyệt.
+          </p>
+          <div className="grid-2 mt-3">
+            <button className="btn is-primary" onClick={() => downloadBackup(pwa.ios)}>
+              <Icon name="download" /> Xuất file
+            </button>
+            <button className="btn is-gold" onClick={() => fileRef.current?.click()}>
+              <Icon name="upload" /> Nhập file
+            </button>
+          </div>
+          <input ref={fileRef} type="file" accept=".json,application/json" hidden onChange={onFileChosen} />
+          <button className="btn is-danger-soft w-full mt-3" onClick={() => setDialog({ kind: 'reset' })}>
+            <Icon name="trash" /> Xoá toàn bộ tiến độ
+          </button>
+        </section>
+
+        <section className="sheet">
+          <h2 className="section-label">Nội dung bài học</h2>
+          <ul className="kv mt-1">
+            <li>
+              <span>Từ vựng</span>
+              <b>
+                {vocab.words.length} từ · {vocab.topics.length} bộ thẻ · {vocab.categories.length} nhóm
+              </b>
+            </li>
+            <li>
+              <span>Ngữ pháp</span>
+              <b>
+                {grammar.questions.length} câu · {grammar.topics.length} chủ đề
+              </b>
+            </li>
+          </ul>
+          <p className="h-sub mt-2">
+            Soạn bằng Markdown trong <code>data/vocab/</code> và <code>data/grammar/</code>.
+          </p>
+          {warnings.length > 0 && (
+            <div className="note is-warn mt-3">
+              <b>{warnings.length} mục sai định dạng đã bị bỏ qua:</b>
+              <ul>
+                {warnings.map((w) => (
+                  <li key={w}>{w}</li>
+                ))}
+              </ul>
+            </div>
+          )}
+        </section>
+
+        <section className="sheet">
+          <h2 className="section-label">Ứng dụng</h2>
+          <div className="mt-2">
+            <InstallBox pwa={pwa} />
+          </div>
+          <ul className="kv mt-2">
+            <li>
+              <span>Học offline</span>
+              <b>{OFFLINE_TEXT[pwa.offline]}</b>
+            </li>
+            <li>
+              <span>Phiên bản</span>
+              <b>{__APP_VERSION__}</b>
+            </li>
+          </ul>
+        </section>
+      </div>
 
       {dialog?.kind === 'import' && (
         <ConfirmDialog
