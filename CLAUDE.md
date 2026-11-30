@@ -13,6 +13,8 @@ Hướng dẫn cho người dùng và người soạn bài: `README.md`. File n�
 - Từ vựng: khung 8 nhóm / 21 bộ thẻ (Thông dụng, Oxford, TOEIC, IELTS, Ôn thi học thuật, SAT, TOEFL, Theo chủ đề).
   Bộ "1000 common English words" (`data/vocab/01-thong-dung/01-1000-common-words/`) đủ 1000 từ: 20 chủ đề × 50 từ,
   không trùng giữa các chủ đề (Gia đình do người dùng cung cấp, 19 chủ đề còn lại soạn theo yêu cầu của người dùng).
+  Bộ "Conversational English Vocabulary" (`data/vocab/01-thong-dung/02-conversational/`) có 10 chủ đề, 325 từ/cụm từ
+  giao tiếp (số từ mỗi chủ đề theo trang mẫu người dùng gửi), không trùng với bộ 1000 từ.
   Các bộ thẻ khác còn trống. Chỉ thêm/sửa từ khi người dùng yêu cầu; giữ đúng định dạng của các file đã có
   (ipa giọng Mỹ, type tiếng Anh, meaning tiếng Việt, definition tiếng Anh, example chứa **đúng nguyên dạng** từ — chế
   độ Đoán từ che từ trong câu ví dụ). Bộ này là "1000 từ" nên khi thêm/đổi từ phải giữ không trùng giữa các chủ đề.

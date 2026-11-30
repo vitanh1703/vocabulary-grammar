@@ -98,19 +98,26 @@ npm run dev        # http://localhost:5173 — sửa file .md là trang tự c�
 
 ## Thêm từ vựng
 
-Từ vựng chia theo cây **Nhóm → Bộ thẻ → (Chủ đề) → Từ**. Repo có sẵn khung 8 nhóm / 21 bộ thẻ. Bộ “1000 common
-English words” đã đủ **1000 từ**: 20 chủ đề × 50 từ, không trùng từ giữa các chủ đề. Các bộ thẻ khác chưa có từ
-(hiện “Chưa có từ” trong app):
+Từ vựng chia theo cây **Nhóm → Bộ thẻ → (Chủ đề) → Từ**. Repo có sẵn khung 8 nhóm / 21 bộ thẻ. Hai bộ thẻ đã có từ
+(tổng 1325 từ, không trùng nhau); các bộ thẻ khác chưa có từ (hiện “Chưa có từ” trong app):
+
+- **1000 common English words**: 20 chủ đề × 50 từ = 1000 từ.
+- **Conversational English Vocabulary** (từ vựng giao tiếp): 10 chủ đề, 325 từ và cụm từ hay dùng khi nói chuyện
+  (Ngoại hình 30, Hoạt động 30, Mua sắm 36, Thể thao 30, Thói quen 33, Ngày lễ / Kỳ nghỉ 30, Điện thoại / Di động 49,
+  Cảm xúc 36, Từ chỉ số lượng 17, Thời tiết 34).
 
 ```text
 data/vocab/
 ├── 01-thong-dung/           📗 Từ Vựng Tiếng Anh Thông Dụng
-│   ├── 01-1000-common-words/        ← bộ thẻ lớn: mỗi file một chủ đề (50 từ)
+│   ├── 01-1000-common-words/        ← bộ thẻ lớn: thư mục, mỗi file một chủ đề
 │   │   ├── 01-gia-dinh.md
-│   │   ├── 02-truong-hoc.md
 │   │   └── … 20-co-the-nguoi.md
-│   └── 02-conversational.md         ← bộ thẻ thường: một file
-├── 02-oxford/               🎓 Từ Vựng Oxford (3000 A1, A2, B1, B2 · 5000 B2, C1)
+│   └── 02-conversational/
+│       ├── 01-ngoai-hinh.md
+│       └── … 10-thoi-tiet.md
+├── 02-oxford/               🎓 Từ Vựng Oxford — bộ thẻ thường: mỗi file một bộ
+│   ├── 01-oxford-3000-a1.md         (3000 A1, A2, B1, B2 · 5000 B2, C1)
+│   └── …
 ├── 03-toeic/                💼 Từ Vựng TOEIC
 ├── 04-ielts/                🌏 Từ Vựng IELTS
 ├── 05-on-thi-hoc-thuat/     🏫 Từ Vựng Ôn Thi Học Thuật
