@@ -15,6 +15,12 @@ Hướng dẫn cho người dùng và người soạn bài: `README.md`. File n�
   không trùng giữa các chủ đề (Gia đình do người dùng cung cấp, 19 chủ đề còn lại soạn theo yêu cầu của người dùng).
   Bộ "Conversational English Vocabulary" (`data/vocab/01-thong-dung/02-conversational/`) có 10 chủ đề, 325 từ/cụm từ
   giao tiếp (số từ mỗi chủ đề theo trang mẫu người dùng gửi), không trùng với bộ 1000 từ.
+  Bộ "3000 Oxford Vocabulary A1" (`data/vocab/02-oxford/01-oxford-3000-a1/`) có 35 bài × 21–22 = 759 từ A1, xếp theo
+  bảng chữ cái (đã bỏ mạo từ, đại từ, giới từ, trợ động từ, số đếm, biến thể trùng nghĩa); trùng từ với bộ 1000 từ là
+  bình thường. Nội dung tự soạn, **không** lấy từ parroto.app (API của họ mã hoá, có chống thu thập).
+  Bộ "3000 Oxford Vocabulary A2" (`02-oxford-3000-a2/`): 38 bài, 827 từ, không trùng A1 (kể cả ID: đã bỏ "may"
+  vì trùng ID với tháng "May"). Bộ "600 essential words for the TOEIC" (`data/vocab/03-toeic/01-600-essential-words/`):
+  29 bài, 622 từ / cụm từ. Số bài và số từ mỗi bài theo cấu trúc người dùng gửi. Mỗi bài là một file `NN-bai-N.md`.
   Các bộ thẻ khác còn trống. Chỉ thêm/sửa từ khi người dùng yêu cầu; giữ đúng định dạng của các file đã có
   (ipa giọng Mỹ, type tiếng Anh, meaning tiếng Việt, definition tiếng Anh, example chứa **đúng nguyên dạng** từ — chế
   độ Đoán từ che từ trong câu ví dụ). Bộ này là "1000 từ" nên khi thêm/đổi từ phải giữ không trùng giữa các chủ đề.

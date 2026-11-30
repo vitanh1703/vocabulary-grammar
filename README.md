@@ -98,13 +98,19 @@ npm run dev        # http://localhost:5173 — sửa file .md là trang tự c�
 
 ## Thêm từ vựng
 
-Từ vựng chia theo cây **Nhóm → Bộ thẻ → (Chủ đề) → Từ**. Repo có sẵn khung 8 nhóm / 21 bộ thẻ. Hai bộ thẻ đã có từ
-(tổng 1325 từ, không trùng nhau); các bộ thẻ khác chưa có từ (hiện “Chưa có từ” trong app):
+Từ vựng chia theo cây **Nhóm → Bộ thẻ → (Chủ đề) → Từ**. Repo có sẵn khung 8 nhóm / 21 bộ thẻ. Năm bộ thẻ đã có từ;
+các bộ thẻ khác chưa có từ (hiện “Chưa có từ” trong app):
 
 - **1000 common English words**: 20 chủ đề × 50 từ = 1000 từ.
 - **Conversational English Vocabulary** (từ vựng giao tiếp): 10 chủ đề, 325 từ và cụm từ hay dùng khi nói chuyện
   (Ngoại hình 30, Hoạt động 30, Mua sắm 36, Thể thao 30, Thói quen 33, Ngày lễ / Kỳ nghỉ 30, Điện thoại / Di động 49,
-  Cảm xúc 36, Từ chỉ số lượng 17, Thời tiết 34).
+  Cảm xúc 36, Từ chỉ số lượng 17, Thời tiết 34). Không trùng với bộ 1000 từ.
+- **3000 Oxford Vocabulary A1**: 35 bài (Bài 1–35, 21–22 từ mỗi bài) = 759 từ cấp A1 của Oxford 3000, xếp theo
+  bảng chữ cái. Bỏ mạo từ, đại từ, giới từ, trợ động từ, số đếm và vài biến thể trùng nghĩa (photograph, bike, TV…).
+  Nhiều từ trùng với bộ 1000 từ — các mục trùng dùng chung tiến độ.
+- **3000 Oxford Vocabulary A2**: 38 bài (21–22 từ mỗi bài) = 827 từ cấp A2, xếp theo bảng chữ cái, không trùng A1.
+- **600 essential words for the TOEIC**: 29 bài (21–22 từ mỗi bài) = 622 từ / cụm từ công sở, kinh doanh, du lịch,
+  xếp theo bảng chữ cái.
 
 ```text
 data/vocab/
@@ -116,9 +122,12 @@ data/vocab/
 │       ├── 01-ngoai-hinh.md
 │       └── … 10-thoi-tiet.md
 ├── 02-oxford/               🎓 Từ Vựng Oxford — bộ thẻ thường: mỗi file một bộ
-│   ├── 01-oxford-3000-a1.md         (3000 A1, A2, B1, B2 · 5000 B2, C1)
+│   ├── 01-oxford-3000-a1/           ← 01-bai-1.md … 35-bai-35.md
+│   ├── 02-oxford-3000-a2/           ← 01-bai-1.md … 38-bai-38.md
+│   ├── 03-oxford-3000-b1.md         (3000 B1, B2 · 5000 B2, C1: mỗi file một bộ)
 │   └── …
 ├── 03-toeic/                💼 Từ Vựng TOEIC
+│   ├── 01-600-essential-words/      ← 01-bai-1.md … 29-bai-29.md
 ├── 04-ielts/                🌏 Từ Vựng IELTS
 ├── 05-on-thi-hoc-thuat/     🏫 Từ Vựng Ôn Thi Học Thuật
 ├── 06-sat/                  📝 Từ Vựng SAT
@@ -126,7 +135,7 @@ data/vocab/
 └── 08-theo-chu-de/          🏷️ Từ Vựng Theo Chủ Đề
 ```
 
-**Thêm từ vào bộ thẻ có sẵn:** mở file của bộ đó (ví dụ `data/vocab/02-oxford/01-oxford-3000-a1.md`) và viết thêm các
+**Thêm từ vào bộ thẻ có sẵn:** mở file của bộ đó (ví dụ `data/vocab/02-oxford/03-oxford-3000-b1.md`) và viết thêm các
 khối `### từ` bên dưới. Mỗi file đã có sẵn mẫu trong khối chú thích `<!-- ... -->`.
 
 **Thêm bộ thẻ mới:** tạo file `.md` mới trong thư mục của nhóm. **Thêm nhóm mới:** tạo thư mục mới. Không cần sửa code.
