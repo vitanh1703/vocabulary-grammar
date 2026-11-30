@@ -1,0 +1,24 @@
+# Dự án mẫu giao diện (repo riêng) — không đẩy lên repo này
+blockchain/
+
+# Logs
+logs
+*.log
+npm-debug.log*
+
+# Build
+node_modules
+dist
+dist-ssr
+*.local
+
+# Editor & hệ điều hành
+.vscode/*
+!.vscode/extensions.json
+.idea
+.DS_Store
+Thumbs.db
+*.sw?
+
+# Cấu hình Claude Code cá nhân
+.claude/settings.local.json

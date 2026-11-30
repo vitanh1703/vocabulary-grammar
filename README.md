@@ -1,0 +1,215 @@
+# Học Tiếng Anh – Từ vựng & Ngữ pháp
+
+Ứng dụng web học từ vựng bằng thẻ ghi nhớ và luyện ngữ pháp tiếng Anh có giải thích chi tiết.
+Chạy 100% trên trình duyệt (không backend, không database), cài được lên màn hình chính điện thoại (PWA) và học offline.
+Bài học được soạn bằng **file Markdown** trong thư mục `data/`.
+
+| Trang chủ | Thẻ từ vựng | Ngữ pháp | Ôn tập | Giao diện tối |
+| --- | --- | --- | --- | --- |
+| ![Trang chủ](docs/screenshots/home.png) | ![Thẻ từ vựng](docs/screenshots/flashcard.png) | ![Ngữ pháp](docs/screenshots/quiz.png) | ![Ôn tập](docs/screenshots/review.png) | ![Giao diện tối](docs/screenshots/dark.png) |
+
+## Tính năng
+
+- **Trang chủ**: chuỗi ngày học (streak), số từ đã thuộc, % hoàn thành ngữ pháp, lịch 7 ngày gần đây, nút học tiếp.
+- **Từ vựng**: thẻ lật 3D (mặt trước: từ, phiên âm IPA, nút nghe; mặt sau: nghĩa, từ loại, ví dụ kèm dịch). Tự đánh giá
+  **Chưa nhớ / Hơi nhớ / Đã thuộc** để xếp lịch ôn kiểu Leitner (ôn lại ngay → 1 → 3 → 7 → 14 → 30 → 60 ngày).
+- **Ngữ pháp**: trắc nghiệm từng câu, thanh tiến trình, chọn xong hiện ngay đúng/sai bằng màu, kèm giải thích
+  **vì sao đúng / vì sao sai** bằng tiếng Việt. Có điểm số và nút làm lại các câu sai.
+- **Ôn tập**: từ đến hạn ôn, câu ngữ pháp làm sai, danh sách từ theo mức độ nhớ.
+- **Phát âm**: Web Speech API, chọn giọng Anh-Mỹ (en-US) hoặc Anh-Anh (en-GB), chỉnh tốc độ, tự đọc khi sang thẻ mới.
+- **Cài đặt**: giao diện Sáng/Tối/Theo máy, xuất/nhập tiến độ ra file `.json`, xoá tiến độ, nút cài ứng dụng.
+- **Mobile-first**: khung tối đa 480px (căn giữa trên máy tính), nút ≥ 44px, thanh điều hướng dưới, màu nền đổi theo mùa.
+
+## Công nghệ
+
+- React 19 + Vite 8, CSS thuần (không UI framework), lint bằng oxlint.
+- Tiến độ lưu trong `localStorage` của trình duyệt; sao lưu bằng file JSON.
+- PWA: `public/manifest.json` + `public/sw.js` (Service Worker tự viết; danh sách file cần cache được plugin trong
+  `vite.config.js` tự điền lúc build).
+- `canvas-confetti` cho hiệu ứng hoàn thành.
+
+## Cấu trúc thư mục
+
+```text
+/
+├── index.html                 # Khung HTML, meta PWA
+├── data/                      # ← BÀI HỌC (Markdown) — sửa ở đây
+│   ├── vocab/*.md             #   từ vựng, mỗi file một hoặc nhiều chủ đề
+│   └── grammar/*.md           #   câu hỏi ngữ pháp
+├── public/
+│   ├── manifest.json          # Cấu hình PWA (tên app, icon, màu)
+│   ├── sw.js                  # Service Worker (cache offline)
+│   ├── _headers               # Header HTTP cho Cloudflare Pages
+│   └── icons/                 # Icon app (SVG + PNG 192/512/maskable/apple-touch)
+├── src/
+│   ├── main.jsx               # Điểm vào React
+│   ├── App.jsx                # Điều hướng, khung app (thanh trên, thanh dưới)
+│   ├── App.css / index.css    # Giao diện, hiệu ứng lật thẻ 3D, dark mode
+│   ├── components/            # Màn hình & thành phần: Home, Flashcards, Quiz, Review, Settings...
+│   └── lib/
+│       ├── content.js         # Bộ đọc Markdown → dữ liệu
+│       ├── data.js            # Gom file trong data/ lúc build
+│       ├── store.js           # Trạng thái, localStorage, SRS, streak, xuất/nhập
+│       ├── speech.js          # Phát âm (Web Speech API)
+│       ├── pwa.js             # Đăng ký Service Worker, nút cài đặt
+│       ├── theme.js, router.js, toast.js, format.js
+├── tests/content.test.js      # Kiểm tra bộ đọc Markdown + toàn bộ file trong data/
+├── vite.config.js
+├── Dockerfile, nginx.conf     # Tự host bằng Docker (tuỳ chọn)
+└── README.md
+```
+
+## Chạy trên máy
+
+Yêu cầu: Node.js 20.19+ (khuyên dùng 22) và npm.
+
+```bash
+npm install
+npm run dev        # http://localhost:5173 — sửa file .md là trang tự cập nhật
+```
+
+| Lệnh | Mô tả |
+| --- | --- |
+| `npm run dev` | Chạy dev server (Service Worker tắt khi dev) |
+| `npm test` | Kiểm tra cú pháp toàn bộ bài học trong `data/` và bộ đọc Markdown |
+| `npm run lint` | Lint bằng oxlint |
+| `npm run build` | Build ra thư mục `dist/` |
+| `npm run preview` | Chạy thử bản build (có Service Worker, thử được offline) |
+
+## Thêm từ vựng
+
+Mỗi file trong `data/vocab/` chứa một hoặc nhiều chủ đề. Thêm chủ đề mới = tạo thêm file `.md`, **không cần sửa code**.
+
+- File được sắp theo tên → đặt tiền tố `01-`, `02-`… để chọn thứ tự hiển thị.
+- File bắt đầu bằng `_` (ví dụ `_nhap.md`) bị bỏ qua, dùng để soạn nháp.
+- Nội dung trong `<!-- ... -->` bị bỏ qua.
+
+```markdown
+## 🍜 Ẩm thực
+> Mô tả ngắn cho chủ đề (tuỳ chọn, hiện dưới tên chủ đề)
+
+### delicious
+- ipa: /dɪˈlɪʃ.əs/
+- type: adjective
+- meaning: ngon
+- example: This soup is delicious.
+- translation: Món súp này ngon quá.
+
+### recipe
+- ipa: /ˈres.ə.pi/
+- type: noun
+- meaning: công thức nấu ăn
+- example: Can you share the recipe?
+- translation: Bạn chia sẻ công thức được không?
+- note: Đừng nhầm với **receipt** (hoá đơn).
+```
+
+| Dòng | Ý nghĩa |
+| --- | --- |
+| `## Tên chủ đề` | Bắt đầu chủ đề. Emoji ở đầu (🍜) được dùng làm biểu tượng. |
+| `> ...` | Mô tả chủ đề (tuỳ chọn), đặt ngay dưới tên chủ đề. |
+| `### từ` | Bắt đầu một từ. |
+| `- meaning:` | Nghĩa tiếng Việt — **bắt buộc** (thiếu thì từ bị bỏ qua). |
+| `- ipa:` | Phiên âm (giọng Mỹ). Có hay không có dấu `/…/` đều được. |
+| `- ipa-uk:` | Phiên âm giọng Anh (tuỳ chọn) — hiện khi chọn giọng Anh-Anh. |
+| `- type:` | Từ loại: `noun`, `verb`, `adjective`, `adverb`, `preposition`… (viết tắt `n`, `v`, `adj` cũng được; nhiều loại: `noun, verb`). |
+| `- example:` / `- translation:` | Câu ví dụ và câu dịch ngay sau nó. Lặp lại cặp này để có nhiều ví dụ. |
+| `- note:` | Ghi chú / mẹo nhớ (tuỳ chọn). |
+
+- Khoá viết tiếng Việt cũng được: `nghĩa`, `phiên âm`, `loại từ`, `ví dụ`, `dịch`, `ghi chú`.
+- Trong nghĩa, ví dụ, ghi chú có thể dùng `**đậm**`, `*nghiêng*`.
+- Tiến độ học gắn với chính từ (`### delicious`). Đổi cách viết từ thì từ đó được tính là từ mới.
+  Cùng một từ xuất hiện ở hai chủ đề sẽ dùng chung tiến độ.
+
+## Thêm câu hỏi ngữ pháp
+
+Mỗi file trong `data/grammar/` chứa một hoặc nhiều chủ đề, quy tắc đặt tên file giống phần từ vựng.
+
+```markdown
+## ⏳ Thì tương lai
+> will, be going to
+
+### Look at those clouds! It ___ rain.
+- [ ] will
+  - "will" dùng cho dự đoán không có căn cứ hoặc quyết định tức thời.
+- [x] is going to
+- [ ] rains
+  - Hiện tại đơn không dùng cho dự đoán.
+
+Giải thích: Có **dấu hiệu rõ ràng** ở hiện tại (mây đen) → dùng **be going to**.
+- Cấu trúc: S + am / is / are + going to + V
+```
+
+| Dòng | Ý nghĩa |
+| --- | --- |
+| `## Tên chủ đề` / `> ...` | Như phần từ vựng. |
+| `### Câu hỏi` | Nội dung câu hỏi. Các dòng ngay sau (trước đáp án) được nối vào câu hỏi. |
+| `___` | Chỗ trống (từ 2 dấu `_` trở lên). Nếu câu có đúng 1 chỗ trống, đáp án đúng được điền vào sau khi trả lời và có nút “Nghe cả câu”. |
+| `- [x] ...` | Đáp án đúng — **mỗi câu đúng 1 đáp án**. |
+| `- [ ] ...` | Đáp án sai (tổng cộng ít nhất 2 đáp án). |
+| `  - ...` (thụt 2 dấu cách) | Giải thích riêng cho đáp án ngay trên: vì sao sai (hoặc vì sao đúng). |
+| Đoạn văn sau các đáp án | Lời giải thích chung. Chữ `Giải thích:` ở đầu sẽ được bỏ đi; dùng được `- gạch đầu dòng` và `**đậm**`. |
+
+- Đáp án hiển thị theo đúng thứ tự trong file.
+- Tiến độ của câu hỏi gắn với nội dung câu hỏi + đáp án. Sửa nội dung thì câu đó được tính là câu mới.
+
+### Kiểm tra trước khi đẩy lên
+
+```bash
+npm test
+```
+
+Lệnh báo chính xác file và số dòng sai định dạng, ví dụ:
+`grammar/04-tuong-lai.md:12 – câu "Look at those clouds!…" phải có đúng 1 đáp án "- [x]" (đang có 0) nên bị bỏ qua.`
+Cảnh báo cũng hiện trong terminal khi chạy `npm run dev` / `npm run build` và trong mục **Cài đặt → Nội dung bài học**.
+
+## Triển khai lên Cloudflare Pages
+
+1. Đẩy code lên GitHub.
+2. Cloudflare Dashboard → **Workers & Pages** → **Create** → **Pages** → **Connect to Git** → chọn repo.
+3. Cấu hình build:
+   - Framework preset: `Vite` (hoặc `None`)
+   - Build command: `npm run build`
+   - Build output directory: `dist`
+   - Phiên bản Node lấy từ file `.node-version` (22).
+4. **Save and Deploy**.
+
+Từ đó mỗi lần push (ví dụ thêm file bài học), Cloudflare tự build lại. Người dùng đang mở app sẽ thấy thông báo
+**“Đã có phiên bản mới”**, bấm **Cập nhật** là có nội dung mới. Header cache cho Cloudflare nằm trong `public/_headers`.
+
+## Chạy bằng Docker (tự host, tuỳ chọn)
+
+```bash
+docker build -t hoc-tieng-anh .
+docker run -d -p 8080:80 --name hoc-tieng-anh hoc-tieng-anh
+# mở http://localhost:8080
+```
+
+Dockerfile build qua 2 bước: Node 22 chạy `npm test` + `npm run build`, sau đó nginx phục vụ thư mục `dist/` theo
+`nginx.conf` (gzip, `sw.js`/`index.html` không cache, file trong `assets/` cache lâu dài).
+Không cần biến môi trường. Lưu ý: Service Worker chỉ chạy trên HTTPS hoặc `localhost`.
+
+## Cài lên điện thoại & học offline
+
+- **Android (Chrome)**: mục **Cài đặt → Ứng dụng → Cài đặt ứng dụng**, hoặc menu ⋮ → *Cài đặt ứng dụng*.
+- **iPhone/iPad (Safari)**: nút **Chia sẻ** → **Thêm vào MH chính**.
+
+Sau lần mở đầu tiên (có mạng), toàn bộ app và bài học được lưu lại để dùng offline. Phát âm offline dùng giọng đọc
+có sẵn trên máy (chất lượng tuỳ thiết bị).
+
+## Sao lưu tiến độ
+
+Tiến độ chỉ nằm trên thiết bị đang dùng. Vào **Cài đặt → Sao lưu tiến độ**:
+
+- **Xuất file**: tải về `tien-do-hoc-tieng-anh-YYYY-MM-DD.json` (trên iPhone mở bảng Chia sẻ để lưu vào Tệp/Drive).
+- **Nhập file**: chọn file đã xuất để khôi phục (thay thế tiến độ hiện tại, có hỏi xác nhận).
+
+Safari trên iPhone có thể xoá dữ liệu của trang web không mở trong 7 ngày nếu chưa cài lên màn hình chính.
+Hãy cài app hoặc xuất file sao lưu định kỳ.
+
+## Phím tắt (máy tính)
+
+| Màn hình | Phím |
+| --- | --- |
+| Thẻ từ vựng | `Space`/`Enter` lật thẻ · `1` Chưa nhớ · `2` Hơi nhớ · `3` Đã thuộc · `S` nghe phát âm |
+| Ngữ pháp | `1`–`4` hoặc `A`–`D` chọn đáp án · `Enter` câu tiếp theo |

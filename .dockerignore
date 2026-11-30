@@ -1,0 +1,15 @@
+# Không đưa vào build context của Docker
+.git
+.gitignore
+.dockerignore
+.claude
+.vscode
+.idea
+node_modules
+dist
+blockchain
+docs
+Dockerfile
+README.md
+CLAUDE.md
+*.log

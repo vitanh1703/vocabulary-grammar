@@ -1,0 +1,24 @@
+{
+  "name": "Học Tiếng Anh – Từ vựng & Ngữ pháp",
+  "short_name": "Học Tiếng Anh",
+  "description": "Học từ vựng bằng thẻ ghi nhớ và luyện ngữ pháp tiếng Anh có giải thích chi tiết. Chạy offline.",
+  "id": "./",
+  "start_url": "./",
+  "scope": "./",
+  "lang": "vi",
+  "dir": "ltr",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#fbe3ee",
+  "theme_color": "#fbe3ee",
+  "categories": ["education"],
+  "icons": [
+    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icons/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ],
+  "shortcuts": [
+    { "name": "Học từ vựng", "url": "./#/vocab", "icons": [{ "src": "icons/icon-192.png", "sizes": "192x192" }] },
+    { "name": "Ôn tập", "url": "./#/review", "icons": [{ "src": "icons/icon-192.png", "sizes": "192x192" }] }
+  ]
+}

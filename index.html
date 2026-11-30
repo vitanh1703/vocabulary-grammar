@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="vi">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <title>Học Tiếng Anh – Từ vựng &amp; Ngữ pháp</title>
+    <meta
+      name="description"
+      content="Học từ vựng bằng thẻ ghi nhớ và luyện ngữ pháp tiếng Anh có giải thích chi tiết. Chạy offline, cài được lên điện thoại."
+    />
+    <meta name="theme-color" content="#fbe3ee" />
+
+    <!-- PWA -->
+    <link rel="manifest" href="/manifest.json" />
+    <link rel="icon" type="image/svg+xml" href="/icons/icon.svg" />
+    <link rel="icon" type="image/png" sizes="192x192" href="/icons/icon-192.png" />
+    <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+    <meta name="apple-mobile-web-app-title" content="Học Tiếng Anh" />
+
+    <!-- Áp dụng theme trước khi React chạy để không bị nháy màu -->
+    <script>
+      try {
+        var saved = JSON.parse(localStorage.getItem('vg:v1') || '{}')
+        var theme = (saved.settings && saved.settings.theme) || 'system'
+        if (theme === 'system') theme = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'
+        document.documentElement.dataset.theme = theme
+      } catch (e) {}
+    </script>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800;900&display=swap"
+      rel="stylesheet"
+    />
+  </head>
+  <body>
+    <div id="root"></div>
+    <noscript><p style="padding: 24px; text-align: center">Ứng dụng cần bật JavaScript để hoạt động.</p></noscript>
+    <script type="module" src="/src/main.jsx"></script>
+  </body>
+</html>
