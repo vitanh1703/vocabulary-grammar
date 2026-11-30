@@ -56,6 +56,7 @@ Bài học được soạn bằng **file Markdown** trong thư mục `data/`.
 ├── tests/content.test.js      # Kiểm tra bộ đọc Markdown + toàn bộ file trong data/
 ├── vite.config.js
 ├── Dockerfile, nginx.conf     # Tự host bằng Docker (tuỳ chọn)
+├── CLAUDE.md                  # Ghi chú kỹ thuật (kiến trúc, quy ước code) cho Claude Code / lập trình viên
 └── README.md
 ```
 
