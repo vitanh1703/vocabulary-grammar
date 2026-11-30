@@ -43,6 +43,7 @@ function WordRow({ word, accent, speaking, onSpeak }) {
       </summary>
       <div className="word-row-body">
         {type && <span className="chip">{type}</span>}
+        {word.definition && <p className="reveal-def">{word.definition}</p>}
         {word.note && (
           <p className="flash-note">
             💡 <Md text={word.note} />

@@ -101,157 +101,193 @@ const VOCAB_KEYS = buildAliases({
   ipa: ['ipa', 'ipa-us', 'phiên âm', 'phát âm', 'pronunciation'],
   ipaUk: ['ipa-uk', 'ipa-gb', 'phiên âm uk', 'phiên âm anh'],
   type: ['type', 'loại', 'loại từ', 'từ loại', 'pos', 'part of speech'],
-  meaning: ['meaning', 'nghĩa', 'định nghĩa', 'definition'],
+  meaning: ['meaning', 'nghĩa', 'bản dịch'],
+  definition: ['definition', 'định nghĩa'],
   example: ['example', 'ví dụ', 'câu ví dụ', 'ex'],
   translation: ['translation', 'dịch', 'dịch nghĩa', 'nghĩa ví dụ', 'nghĩa câu'],
   note: ['note', 'ghi chú', 'lưu ý', 'mẹo'],
 })
 
+/** Giữ mục đầu tiên của mỗi ID (cùng một từ có thể nằm ở nhiều bộ thẻ). */
+function uniqueById(list) {
+  const seen = new Map()
+  for (const item of list) if (!seen.has(item.id)) seen.set(item.id, item)
+  return [...seen.values()]
+}
+
+/** Tách file thành các khối "tiêu đề + các dòng bên dưới" (giữ số dòng để báo lỗi). */
+function toBlocks(lines) {
+  const blocks = []
+  let current = null
+  lines.forEach((raw, index) => {
+    const line = raw.replace(/\s+$/, '')
+    const heading = HEADING.exec(line)
+    if (heading) {
+      current = { level: heading[1].length, text: heading[2].trim(), line: index + 1, body: [] }
+      blocks.push(current)
+    } else if (current) {
+      current.body.push({ line: index + 1, text: line })
+    }
+  })
+  return blocks
+}
+
 /**
- * Cây từ vựng: `# Nhóm` → `## Bộ thẻ` → `### từ`.
- * Nhiều file cùng tên nhóm (#) được gộp vào một nhóm. Bộ thẻ chưa có từ vẫn được giữ (hiện "Chưa có từ").
- * Nhóm và bộ thẻ dùng chung không gian ID (đều mở được bằng #/vocab/<id>).
+ * Dòng "> ..." dưới tiêu đề nhóm / bộ thẻ / chủ đề là mô tả. Chỉ lấy lần đầu: một bộ thẻ chia ra nhiều file
+ * thường lặp lại cùng phần đầu (#, ##, >) ở mỗi file — không được nối mô tả nhiều lần.
+ */
+function describe(owner, body) {
+  if (owner.description) return
+  let text = ''
+  for (const line of body) if (QUOTE.test(line.text)) text = joinText(text, line.text.replace(QUOTE, '').trim())
+  owner.description = text
+}
+
+/**
+ * Cây từ vựng: `# Nhóm` → `## Bộ thẻ` → (`### Chủ đề`) → `### từ` hoặc `#### từ`.
+ *
+ * - Khối tiêu đề có dòng "- khoá: giá trị" là **một từ**; tiêu đề cấp 3 không có dòng nào như vậy là **chủ đề**
+ *   (bộ thẻ lớn chia nhỏ, ví dụ "1000 từ thông dụng" → Gia đình, Trường học…). Từ đứng sau một chủ đề thuộc chủ đề đó.
+ * - Nhóm trùng tên (giữa các file) được gộp; bộ thẻ trùng tên trong cùng nhóm, chủ đề trùng tên trong cùng bộ cũng gộp.
+ *   Nhờ vậy mỗi chủ đề có thể nằm ở một file riêng.
+ * - Bộ thẻ / chủ đề chưa có từ vẫn được giữ (giao diện hiện "Chưa có từ").
+ * - Nhóm, bộ thẻ, chủ đề dùng chung không gian ID (đều mở được bằng #/vocab/<id>); `nodes` tra ID → nút trong cây.
  *
  * @param {{name: string, text: string}[]} files
- * @returns {{categories: object[], topics: object[], words: object[], byId: Map<string, object>, warnings: string[]}}
  */
 export function parseVocabFiles(files) {
-  const newTopic = topicFactory()
+  const newNode = topicFactory()
   const categories = []
-  const categoryByKey = new Map()
   const topics = []
+  const subtopics = []
   const warnings = []
 
-  const getCategory = (heading, file) => {
+  const findOrCreate = (list, heading, file, extra) => {
     const { icon, title } = splitIcon(heading)
-    const key = title.toLowerCase()
-    const existing = categoryByKey.get(key)
+    const existing = list.find((n) => n.title.toLowerCase() === title.toLowerCase())
     if (existing) {
       if (!existing.icon && icon) existing.icon = icon
-      return existing
+      return { node: existing, created: false }
     }
-    const category = { ...newTopic(heading, file), decks: [] }
-    categoryByKey.set(key, category)
-    categories.push(category)
-    return category
+    const node = { ...newNode(heading, file), ...extra }
+    list.push(node)
+    return { node, created: true }
   }
 
   for (const { name, text } of files) {
     let category = null
-    let topic = null
-    let word = null
+    let deck = null
+    let sub = null
     const warn = (line, msg) => warnings.push(`${name}:${line} – ${msg}`)
 
-    const ensureCategory = () => category || (category = getCategory('Khác', name))
-
-    const addTopic = (heading) => {
-      const c = ensureCategory()
-      topic = { ...newTopic(heading, name), categoryId: c.id, words: [] }
-      c.decks.push(topic)
-      topics.push(topic)
-      return topic
+    const openCategory = (heading) => findOrCreate(categories, heading, name, { decks: [] }).node
+    const openDeck = (heading) => {
+      if (!category) category = openCategory('Khác')
+      const { node, created } = findOrCreate(category.decks, heading, name, {
+        categoryId: category.id,
+        words: [],
+        subtopics: [],
+      })
+      if (created) topics.push(node)
+      return node
     }
+    const ensureDeck = () => deck || (deck = openDeck('Chung'))
 
-    const ensureTopic = () => topic || addTopic('Chung')
-
-    const finishWord = () => {
-      if (!word) return
-      const w = word
-      word = null
+    const addWord = (block) => {
+      const d = ensureDeck()
+      const w = {
+        word: cleanTitle(block.text),
+        ipa: '',
+        ipaUk: '',
+        type: '',
+        meaning: '',
+        definition: '',
+        note: '',
+        examples: [],
+        topicId: d.id,
+        subtopicId: sub ? sub.id : '',
+        line: block.line,
+      }
+      for (const { line, text: content } of block.body) {
+        if (!content.trim()) continue
+        const field = FIELD.exec(content)
+        if (!field) {
+          warn(line, `không hiểu "${short(content.trim())}" (cần dạng "- khoá: giá trị").`)
+          continue
+        }
+        const key = VOCAB_KEYS[normKey(field[1])]
+        const value = field[2].trim()
+        if (!key) {
+          warn(line, `khoá "${field[1].trim()}" không được hỗ trợ.`)
+          continue
+        }
+        if (!value) continue
+        if (key === 'example') {
+          w.examples.push({ en: value, vi: '' })
+        } else if (key === 'translation') {
+          const last = w.examples[w.examples.length - 1]
+          if (last && !last.vi) last.vi = value
+          else w.examples.push({ en: '', vi: value })
+        } else {
+          w[key] = value
+        }
+      }
       if (!w.word) return
       if (!w.meaning) {
-        warn(w.line, `từ "${w.word}" thiếu nghĩa (meaning) nên bị bỏ qua.`)
+        warn(block.line, `từ "${w.word}" thiếu nghĩa (meaning) nên bị bỏ qua.`)
         return
       }
-      const owner = w.topic
-      delete w.topic
       // Cùng một từ ở nhiều bộ thẻ (Oxford, TOEIC…) là bình thường: không cảnh báo, các mục dùng chung tiến độ
       w.id = slugify(w.word)
-      owner.words.push(w)
+      d.words.push(w)
+      if (sub) sub.words.push(w)
     }
 
-    toLines(text).forEach((raw, index) => {
-      const lineNo = index + 1
-      const line = raw.replace(/\s+$/, '')
-      const heading = HEADING.exec(line)
-
-      if (heading) {
-        const level = heading[1].length
-        const value = heading[2].trim()
-        finishWord()
-        if (level === 1) {
-          category = getCategory(value, name)
-          topic = null
-          return
-        }
-        if (level === 2) {
-          addTopic(value)
-          return
-        }
-        const t = ensureTopic()
-        word = {
-          word: cleanTitle(value),
-          ipa: '',
-          ipaUk: '',
-          type: '',
-          meaning: '',
-          note: '',
-          examples: [],
-          topicId: t.id,
-          topic: t,
-          line: lineNo,
-        }
-        return
+    for (const block of toBlocks(toLines(text))) {
+      if (block.level === 1) {
+        category = openCategory(block.text)
+        deck = null
+        sub = null
+        describe(category, block.body)
+        continue
       }
-
-      if (!word) {
-        // "> mô tả": ngay dưới ## là mô tả bộ thẻ, ngay dưới # là mô tả nhóm
-        const owner = topic || category
-        if (owner && QUOTE.test(line)) owner.description = joinText(owner.description, line.replace(QUOTE, '').trim())
-        return
+      if (block.level === 2) {
+        deck = openDeck(block.text)
+        sub = null
+        describe(deck, block.body)
+        continue
       }
-      if (!line.trim()) return
-
-      const field = FIELD.exec(line)
-      if (!field) {
-        warn(lineNo, `không hiểu "${short(line.trim())}" (cần dạng "- khoá: giá trị").`)
-        return
+      const isWord = block.body.some((l) => FIELD.test(l.text))
+      if (block.level === 3 && !isWord) {
+        const d = ensureDeck()
+        const { node, created } = findOrCreate(d.subtopics, block.text, name, {
+          deckId: d.id,
+          categoryId: d.categoryId,
+          words: [],
+        })
+        if (created) subtopics.push(node)
+        sub = node
+        describe(sub, block.body)
+        continue
       }
-      const key = VOCAB_KEYS[normKey(field[1])]
-      const value = field[2].trim()
-      if (!key) {
-        warn(lineNo, `khoá "${field[1].trim()}" không được hỗ trợ.`)
-        return
-      }
-      if (!value) return
-
-      if (key === 'example') {
-        word.examples.push({ en: value, vi: '' })
-      } else if (key === 'translation') {
-        const last = word.examples[word.examples.length - 1]
-        if (last && !last.vi) last.vi = value
-        else word.examples.push({ en: '', vi: value })
-      } else {
-        word[key] = value
-      }
-    })
-    finishWord()
-  }
-
-  const words = []
-  const byId = new Map()
-  for (const t of topics) {
-    for (const w of t.words) {
-      if (byId.has(w.id)) continue
-      byId.set(w.id, w)
-      words.push(w)
+      addWord(block)
     }
   }
-  // Danh sách từ (không trùng) của cả nhóm, để học "cả nhóm"
-  for (const c of categories) {
-    c.words = [...new Map(c.decks.flatMap((d) => d.words).map((w) => [w.id, w])).values()]
+
+  for (const d of topics) d.words = uniqueById(d.words)
+  for (const s of subtopics) s.words = uniqueById(s.words)
+  const words = uniqueById(topics.flatMap((d) => d.words))
+  const kept = categories.filter((c) => c.decks.length)
+  const nodes = new Map()
+  for (const c of kept) {
+    c.words = uniqueById(c.decks.flatMap((d) => d.words))
+    nodes.set(c.id, { kind: 'category', item: c, parent: null })
+    for (const d of c.decks) {
+      nodes.set(d.id, { kind: 'deck', item: d, parent: c })
+      for (const s of d.subtopics) nodes.set(s.id, { kind: 'subtopic', item: s, parent: d })
+    }
   }
-  return { categories: categories.filter((c) => c.decks.length), topics, words, byId, warnings }
+  return { categories: kept, topics, subtopics, words, byId: new Map(words.map((w) => [w.id, w])), nodes, warnings }
 }
 
 // ---------------------------------------------------------------------------

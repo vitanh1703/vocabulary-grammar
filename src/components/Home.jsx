@@ -87,7 +87,7 @@ export default function Home() {
             <p className="cta-text">
               Còn <b>{counts.new} từ mới</b> đang chờ bạn
             </p>
-            <a className="cta" href="#/vocab/all">
+            <a className="cta" href="#/vocab/all/flashcard">
               HỌC TỪ MỚI
             </a>
           </>

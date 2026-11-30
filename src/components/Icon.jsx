@@ -65,6 +65,27 @@ const PATHS = {
       <path d="M21 12v2a4 4 0 0 1-4 4H3" />
     </>
   ),
+  quiz: (
+    <>
+      <rect x="3" y="3" width="18" height="18" rx="4" />
+      <path d="m8 12 3 3 5-6" />
+    </>
+  ),
+  swap: (
+    <>
+      <path d="M17 3l4 4-4 4" />
+      <path d="M3 7h18" />
+      <path d="M7 21l-4-4 4-4" />
+      <path d="M21 17H3" />
+    </>
+  ),
+  keyboard: (
+    <>
+      <rect x="2" y="6" width="20" height="12" rx="2.5" />
+      <path d="M6 10h.01M10 10h.01M14 10h.01M18 10h.01M7 14h10" />
+    </>
+  ),
+  back: <path d="M19 12H5M12 19l-7-7 7-7" />,
   phone: (
     <>
       <rect x="6" y="2" width="12" height="20" rx="2.5" />

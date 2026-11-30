@@ -28,3 +28,36 @@ const warnings = [...vocab.warnings, ...grammar.warnings]
 if (warnings.length) console.warn(`[Nội dung] ${warnings.length} mục sai định dạng:\n${warnings.join('\n')}`)
 
 export const content = { vocab, grammar, warnings }
+
+/**
+ * Phạm vi học theo ID trong URL: "all", một nhóm, một bộ thẻ hoặc một chủ đề.
+ * @returns {{id, kind, icon, title, description, words, children, childLabel, backHref} | null}
+ */
+export function findVocabScope(id) {
+  if (id === 'all') {
+    return {
+      id,
+      kind: 'all',
+      icon: '🌟',
+      title: 'Tất cả từ vựng',
+      description: 'Học lần lượt mọi bộ thẻ',
+      words: vocab.words,
+      children: [],
+      childLabel: '',
+      backHref: '#/vocab',
+    }
+  }
+  const node = vocab.nodes.get(id)
+  if (!node) return null
+  const { kind, item, parent } = node
+  const children = kind === 'category' ? item.decks : kind === 'deck' ? item.subtopics : []
+  return {
+    ...item,
+    kind,
+    children,
+    childLabel: kind === 'category' ? 'Bộ thẻ trong nhóm' : 'Danh sách chủ đề',
+    icon: item.icon || parent?.icon || '',
+    backHref: kind === 'subtopic' ? `#/vocab/${parent.id}` : '#/vocab',
+    parentTitle: parent?.title || '',
+  }
+}

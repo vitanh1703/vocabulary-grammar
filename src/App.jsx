@@ -1,5 +1,6 @@
 import { useEffect } from 'react'
 import BottomNav from './components/BottomNav'
+import DeckPage from './components/DeckPage'
 import Empty from './components/Empty'
 import Flashcards from './components/Flashcards'
 import GrammarTopics from './components/GrammarTopics'
@@ -10,7 +11,9 @@ import Settings from './components/Settings'
 import Toasts from './components/Toasts'
 import TopBar from './components/TopBar'
 import VocabTopics from './components/VocabTopics'
-import { content } from './lib/data'
+import WordGuess from './components/WordGuess'
+import WordQuiz from './components/WordQuiz'
+import { content, findVocabScope } from './lib/data'
 import { STATUS } from './lib/format'
 import { registerServiceWorker } from './lib/pwa'
 import { navigate, useRoute } from './lib/router'
@@ -41,14 +44,30 @@ function Screen({ route, st }) {
       return <Home />
     case 'vocab':
       return <VocabTopics />
-    case 'vocab-session': {
-      // ID có thể là "all", một bộ thẻ, hoặc cả một nhóm (học mọi bộ thẻ trong nhóm)
-      const topic =
-        param === 'all'
-          ? { title: 'Tất cả từ vựng', words: vocab.words }
-          : vocab.topics.find((t) => t.id === param) || vocab.categories.find((c) => c.id === param)
-      if (!topic) return NOT_FOUND('#/vocab', 'Về danh sách bộ thẻ')
-      return <Flashcards title={topic.title} words={topic.words} backHref="#/vocab" />
+    case 'vocab-deck': {
+      // ID có thể là "all", một nhóm, một bộ thẻ hoặc một chủ đề
+      const scope = findVocabScope(param)
+      if (!scope) return NOT_FOUND('#/vocab', 'Về danh sách bộ thẻ')
+      return <DeckPage scope={scope} />
+    }
+    case 'vocab-mode': {
+      const scope = findVocabScope(param)
+      if (!scope) return NOT_FOUND('#/vocab', 'Về danh sách bộ thẻ')
+      const mode = route.params[1]
+      const back = `#/vocab/${scope.id}`
+      if (mode === 'flashcard') return <Flashcards title={scope.title} words={scope.words} backHref={back} />
+      if (mode === 'review') {
+        return (
+          <Flashcards
+            title={`Lặp lại · ${scope.title}`}
+            words={dueWords(st, scope.words)}
+            backHref={back}
+            emptyText="Không có từ nào đến hạn ôn"
+          />
+        )
+      }
+      if (mode === 'guess') return <WordGuess title={scope.title} words={scope.words} backHref={back} />
+      return <WordQuiz title={scope.title} words={scope.words} backHref={back} mode={mode} />
     }
     case 'grammar':
       return <GrammarTopics />

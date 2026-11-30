@@ -199,6 +199,18 @@ export function rateWord(id, rating, now = Date.now()) {
   })
 }
 
+/**
+ * Kết quả luyện tập (trắc nghiệm, trắc nghiệm đảo, đoán từ): sai → đánh dấu "Chưa nhớ" để từ vào danh sách ôn;
+ * đúng → không đổi lịch SRS (chỉ thẻ ghi nhớ mới quyết định "Đã thuộc"), chỉ tính là đã học hôm nay.
+ */
+export function recordPractice(id, correct, now = Date.now()) {
+  if (!correct) {
+    rateWord(id, 'again', now)
+    return
+  }
+  commit({ ...state, activity: withActivity(state.activity, now) })
+}
+
 /** Số ngày đến lần ôn kế tiếp nếu chọn mức đánh giá này (0 = ôn lại ngay). */
 export function previewDays(st, id, rating, now = Date.now()) {
   if (rating === 'again') return 0

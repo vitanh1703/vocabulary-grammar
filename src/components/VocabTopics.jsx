@@ -7,13 +7,16 @@ import TopicItem from './TopicItem'
 
 const openState = {} // nhớ nhóm nào đang mở/đóng khi quay lại màn hình (mặc định: mở)
 
-function deckMeta(st, words, now) {
-  const n = words.length
-  if (!n) return 'Chưa có từ'
-  const c = countByStatus(st, words)
-  const due = dueWords(st, words, now).length
+function deckMeta(st, deck, now) {
+  const n = deck.words.length
+  const subs = deck.subtopics?.length || 0
+  const prefix = subs ? `${subs} chủ đề · ` : ''
+  if (!n) return `${prefix}Chưa có từ`
+  const c = countByStatus(st, deck.words)
+  const due = dueWords(st, deck.words, now).length
   return (
     <>
+      {prefix}
       {n} từ · {c.known} đã thuộc
       {due > 0 ? <span className="text-due"> · {due} cần ôn</span> : c.new > 0 ? ` · ${c.new} mới` : ''}
     </>
@@ -21,13 +24,15 @@ function deckMeta(st, words, now) {
 }
 
 function DeckItem({ deck, st, now, fallbackIcon = '' }) {
+  // Mở được khi có từ, hoặc có chủ đề con (để xem danh sách chủ đề)
+  const openable = deck.words.length > 0 || deck.subtopics?.length > 0
   return (
     <TopicItem
-      href={deck.words.length ? `#/vocab/${deck.id}` : null}
+      href={openable ? `#/vocab/${deck.id}` : null}
       topic={deck.icon || !fallbackIcon ? deck : { ...deck, icon: fallbackIcon }}
       done={countByStatus(st, deck.words).known}
       total={deck.words.length}
-      meta={deckMeta(st, deck.words, now)}
+      meta={deckMeta(st, deck, now)}
     />
   )
 }

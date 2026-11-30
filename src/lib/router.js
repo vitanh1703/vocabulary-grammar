@@ -8,7 +8,8 @@ import { useSyncExternalStore } from 'react'
 const ROUTES = [
   { re: /^\/home$/, name: 'home', tab: 'home' },
   { re: /^\/vocab$/, name: 'vocab', tab: 'vocab' },
-  { re: /^\/vocab\/([\w-]+)$/, name: 'vocab-session', tab: 'vocab', session: true },
+  { re: /^\/vocab\/([\w-]+)$/, name: 'vocab-deck', tab: 'vocab' },
+  { re: /^\/vocab\/([\w-]+)\/(flashcard|quiz|reverse|guess|review)$/, name: 'vocab-mode', tab: 'vocab', session: true },
   { re: /^\/grammar$/, name: 'grammar', tab: 'grammar' },
   { re: /^\/grammar\/([\w-]+)$/, name: 'grammar-session', tab: 'grammar', session: true },
   { re: /^\/review$/, name: 'review', tab: 'review' },

@@ -19,9 +19,16 @@ Bài học được soạn bằng **file Markdown** trong thư mục `data/`. Gi
 ## Tính năng
 
 - **Trang chủ**: chuỗi ngày học (streak), số từ đã thuộc, % hoàn thành ngữ pháp, lịch 7 ngày gần đây, nút học tiếp.
-- **Từ vựng**: chia theo cây **Nhóm → Bộ thẻ** (ví dụ: Từ Vựng Oxford → 3000 Oxford Vocabulary A1), học từng bộ
-  hoặc cả nhóm. Thẻ lật 3D (mặt trước: từ, phiên âm IPA, nút nghe; mặt sau: nghĩa, từ loại, ví dụ kèm dịch). Tự đánh
-  giá **Chưa nhớ / Hơi nhớ / Đã thuộc** để xếp lịch ôn kiểu Leitner (ôn lại ngay → 1 → 3 → 7 → 14 → 30 → 60 ngày).
+- **Từ vựng**: chia theo cây **Nhóm → Bộ thẻ → Chủ đề** (ví dụ: Từ Vựng Thông Dụng → 1000 common English words →
+  Gia đình). Mỗi nhóm / bộ thẻ / chủ đề có trang riêng với tiến độ và **5 chế độ học**:
+  - **Flashcard**: thẻ lật 3D (mặt trước: từ, IPA, nút nghe; mặt sau: nghĩa, định nghĩa tiếng Anh, ví dụ). Tự đánh giá
+    **Chưa nhớ / Hơi nhớ / Đã thuộc** để xếp lịch ôn kiểu Leitner (ôn lại ngay → 1 → 3 → 7 → 14 → 30 → 60 ngày).
+  - **Trắc nghiệm**: xem từ tiếng Anh, chọn nghĩa đúng trong 4 đáp án.
+  - **Trắc nghiệm đảo**: xem nghĩa tiếng Việt, chọn từ tiếng Anh.
+  - **Đoán từ**: xem nghĩa, định nghĩa và câu ví dụ đã che từ, gõ từ tiếng Anh (có gợi ý từng chữ cái).
+  - **Lặp lại**: chỉ ôn các từ đã đến hạn theo lịch.
+
+  Trả lời sai ở trắc nghiệm hoặc đoán từ thì từ đó chuyển sang “Chưa nhớ” và vào danh sách ôn.
 - **Ngữ pháp**: trắc nghiệm từng câu, thanh tiến trình, chọn xong hiện ngay đúng/sai bằng màu, kèm giải thích
   **vì sao đúng / vì sao sai** bằng tiếng Việt. Có điểm số và nút làm lại các câu sai.
 - **Ôn tập**: từ đến hạn ôn, câu ngữ pháp làm sai, danh sách từ theo mức độ nhớ.
@@ -45,7 +52,7 @@ Bài học được soạn bằng **file Markdown** trong thư mục `data/`. Gi
 /
 ├── index.html                 # Khung HTML, meta PWA
 ├── data/                      # ← BÀI HỌC (Markdown) — sửa ở đây
-│   ├── vocab/<nhóm>/<bộ>.md   #   từ vựng: mỗi thư mục một nhóm, mỗi file một bộ thẻ
+│   ├── vocab/<nhóm>/...       #   từ vựng: thư mục = nhóm, file = bộ thẻ (bộ lớn: thư mục, mỗi file một chủ đề)
 │   └── grammar/*.md           #   câu hỏi ngữ pháp
 ├── public/
 │   ├── manifest.json          # Cấu hình PWA (tên app, icon, màu)
@@ -60,11 +67,12 @@ Bài học được soạn bằng **file Markdown** trong thư mục `data/`. Gi
 │   └── lib/
 │       ├── content.js         # Bộ đọc Markdown → dữ liệu
 │       ├── data.js            # Gom file trong data/ lúc build
+│       ├── practice.js        # Dựng câu hỏi trắc nghiệm / đoán từ
 │       ├── store.js           # Trạng thái, localStorage, SRS, streak, xuất/nhập
 │       ├── speech.js          # Phát âm (Web Speech API)
 │       ├── pwa.js             # Đăng ký Service Worker, nút cài đặt
 │       ├── theme.js, router.js, toast.js, format.js
-├── tests/content.test.js      # Kiểm tra bộ đọc Markdown + toàn bộ file trong data/
+├── tests/                     # Kiểm tra bộ đọc Markdown, toàn bộ file trong data/, câu hỏi luyện tập
 ├── vite.config.js
 ├── Dockerfile, nginx.conf     # Tự host bằng Docker (tuỳ chọn)
 ├── CLAUDE.md                  # Ghi chú kỹ thuật (kiến trúc, quy ước code) cho Claude Code / lập trình viên
@@ -90,14 +98,18 @@ npm run dev        # http://localhost:5173 — sửa file .md là trang tự c�
 
 ## Thêm từ vựng
 
-Từ vựng chia theo cây **Nhóm → Bộ thẻ → Từ**. Repo đã có sẵn khung 8 nhóm / 21 bộ thẻ (chưa có từ nào; bộ thẻ trống
-hiện “Chưa có từ” trong app):
+Từ vựng chia theo cây **Nhóm → Bộ thẻ → (Chủ đề) → Từ**. Repo có sẵn khung 8 nhóm / 21 bộ thẻ. Bộ “1000 common
+English words” đã đủ **1000 từ**: 20 chủ đề × 50 từ, không trùng từ giữa các chủ đề. Các bộ thẻ khác chưa có từ
+(hiện “Chưa có từ” trong app):
 
 ```text
 data/vocab/
 ├── 01-thong-dung/           📗 Từ Vựng Tiếng Anh Thông Dụng
-│   ├── 01-1000-common-words.md
-│   └── 02-conversational.md
+│   ├── 01-1000-common-words/        ← bộ thẻ lớn: mỗi file một chủ đề (50 từ)
+│   │   ├── 01-gia-dinh.md
+│   │   ├── 02-truong-hoc.md
+│   │   └── … 20-co-the-nguoi.md
+│   └── 02-conversational.md         ← bộ thẻ thường: một file
 ├── 02-oxford/               🎓 Từ Vựng Oxford (3000 A1, A2, B1, B2 · 5000 B2, C1)
 ├── 03-toeic/                💼 Từ Vựng TOEIC
 ├── 04-ielts/                🌏 Từ Vựng IELTS
@@ -115,9 +127,10 @@ khối `### từ` bên dưới. Mỗi file đã có sẵn mẫu trong khối ch�
 - Thư mục và file được sắp theo tên → đặt tiền tố `01-`, `02-`… để chọn thứ tự hiển thị.
 - File bắt đầu bằng `_` (ví dụ `_nhap.md`) bị bỏ qua, dùng để soạn nháp.
 - Nội dung trong `<!-- ... -->` bị bỏ qua.
-- Bộ thẻ lớn (hàng trăm từ) nên tách thành nhiều file; tên thư mục chỉ để sắp xếp, nhóm được xác định bằng dòng `#`.
+- Tên thư mục chỉ để sắp xếp; nhóm, bộ thẻ, chủ đề được xác định bằng dòng `#`, `##`, `###` trong file. Nhiều file
+  ghi cùng tên nhóm / bộ thẻ / chủ đề sẽ được gộp lại, nên mỗi file chủ đề chỉ cần lặp lại 2 dòng `#` và `##` ở đầu.
 
-Nội dung một file bộ thẻ:
+Nội dung một file bộ thẻ thường:
 
 ```markdown
 # 🍜 Từ Vựng Theo Chủ Đề
@@ -142,20 +155,40 @@ Nội dung một file bộ thẻ:
 - note: Đừng nhầm với **receipt** (hoá đơn).
 ```
 
+Nội dung một file **chủ đề** của bộ thẻ lớn (ví dụ `01-1000-common-words/01-gia-dinh.md`):
+
+```markdown
+# 📗 Từ Vựng Tiếng Anh Thông Dụng
+
+## 1000 common English words
+> 1000 từ tiếng Anh thông dụng
+
+### 👨‍👩‍👧 Gia đình
+
+#### parents
+- ipa: /ˈperənts/
+- type: noun
+- meaning: cha mẹ
+- definition: The mother and father of a person. The people who raise a child.
+- example: My parents taught me to be kind.
+```
+
 | Dòng | Ý nghĩa |
 | --- | --- |
-| `# Tên nhóm` | Nhóm chứa bộ thẻ. Nhiều file cùng tên nhóm được gộp làm một. Emoji ở đầu (🍜) là biểu tượng nhóm. Thiếu dòng này thì bộ thẻ vào nhóm “Khác”. |
-| `## Tên bộ thẻ` | Bắt đầu một bộ thẻ (một file có thể có nhiều bộ). |
-| `> ...` | Mô tả, đặt ngay dưới `#` (mô tả nhóm) hoặc `##` (mô tả bộ thẻ). |
-| `### từ` | Bắt đầu một từ. |
+| `# Tên nhóm` | Nhóm chứa bộ thẻ. Emoji ở đầu (🍜) là biểu tượng. Thiếu dòng này thì bộ thẻ vào nhóm “Khác”. |
+| `## Tên bộ thẻ` | Bắt đầu một bộ thẻ. |
+| `### Tên chủ đề` | (Tuỳ chọn) chủ đề con trong bộ thẻ — tiêu đề `###` **không có** dòng `- khoá: giá trị` bên dưới. |
+| `> ...` | Mô tả, đặt ngay dưới `#`, `##` hoặc `###` chủ đề. |
+| `### từ` hoặc `#### từ` | Bắt đầu một từ (khối tiêu đề có các dòng `- khoá: giá trị`). Trong chủ đề nên dùng `####` cho dễ đọc. |
 | `- meaning:` | Nghĩa tiếng Việt — **bắt buộc** (thiếu thì từ bị bỏ qua). |
 | `- ipa:` | Phiên âm (giọng Mỹ). Có hay không có dấu `/…/` đều được. |
 | `- ipa-uk:` | Phiên âm giọng Anh (tuỳ chọn) — hiện khi chọn giọng Anh-Anh. |
-| `- type:` | Từ loại: `noun`, `verb`, `adjective`, `adverb`, `preposition`… (viết tắt `n`, `v`, `adj` cũng được; nhiều loại: `noun, verb`). |
+| `- type:` | Từ loại: `noun`, `verb`, `adjective`, `adverb`, `phrase`… (viết tắt `n`, `v`, `adj` hoặc tiếng Việt `Danh từ`, `Tính từ`, `Cụm từ` cũng được; nhiều loại: `noun, verb`). |
+| `- definition:` | Định nghĩa tiếng Anh (tuỳ chọn) — hiện ở mặt sau thẻ và dùng làm gợi ý khi đoán từ. |
 | `- example:` / `- translation:` | Câu ví dụ và câu dịch ngay sau nó. Lặp lại cặp này để có nhiều ví dụ. |
 | `- note:` | Ghi chú / mẹo nhớ (tuỳ chọn). |
 
-- Khoá viết tiếng Việt cũng được: `nghĩa`, `phiên âm`, `loại từ`, `ví dụ`, `dịch`, `ghi chú`.
+- Khoá viết tiếng Việt cũng được: `nghĩa` / `bản dịch`, `định nghĩa`, `phiên âm`, `loại từ`, `ví dụ`, `dịch`, `ghi chú`.
 - Trong nghĩa, ví dụ, ghi chú có thể dùng `**đậm**`, `*nghiêng*`.
 - Tiến độ học gắn với chính từ (`### delicious`). Đổi cách viết từ thì từ đó được tính là từ mới. Chuyển từ sang bộ
   thẻ khác không mất tiến độ. Cùng một từ có mặt ở nhiều bộ thẻ (ví dụ vừa ở Oxford A1 vừa ở 1000 từ thông dụng) là
@@ -252,4 +285,5 @@ Hãy cài app hoặc xuất file sao lưu định kỳ.
 | Màn hình | Phím |
 | --- | --- |
 | Thẻ từ vựng | `Space`/`Enter` lật thẻ · `1` Chưa nhớ · `2` Hơi nhớ · `3` Đã thuộc · `S` nghe phát âm |
-| Ngữ pháp | `1`–`4` hoặc `A`–`D` chọn đáp án · `Enter` câu tiếp theo |
+| Ngữ pháp, trắc nghiệm từ vựng | `1`–`4` hoặc `A`–`D` chọn đáp án · `Enter` câu tiếp theo · `S` nghe từ (trắc nghiệm từ vựng) |
+| Đoán từ | `Enter` kiểm tra, rồi `Enter` sang câu tiếp theo |

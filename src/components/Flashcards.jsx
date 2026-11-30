@@ -201,6 +201,7 @@ export default function Flashcards({ title, words, backHref, emptyText = 'Không
               </div>
               <div className="flash-body">
                 <Md as="div" className="flash-meaning" text={word.meaning} />
+                {word.definition && <p className="flash-def">{word.definition}</p>}
                 {word.note && (
                   <p className="flash-note">
                     💡 <Md text={word.note} />

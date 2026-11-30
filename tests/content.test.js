@@ -145,14 +145,52 @@ Giải thích: Hiện tại đơn.
   assert.match(q.id, /^q[0-9a-z]+$/)
 })
 
-test('chủ đề trùng tên ở nhiều file vẫn có ID riêng', () => {
+test('ngữ pháp: chủ đề trùng tên ở nhiều file vẫn có ID riêng', () => {
+  const q = '### Q ___\n- [x] a\n- [ ] b'
   const files = [
-    { name: '1.md', text: '## Du lịch\n### trip\n- meaning: chuyến đi' },
-    { name: '2.md', text: '## Du lịch\n### tour\n- meaning: chuyến tham quan' },
+    { name: '1.md', text: `## Thì\n${q}` },
+    { name: '2.md', text: `## Thì\n${q.replace('Q', 'R')}` },
   ]
-  const { topics } = parseVocabFiles(files)
+  const { topics } = parseGrammarFiles(files)
   assert.deepEqual(
     topics.map((t) => t.id),
-    ['du-lich', 'du-lich-2'],
+    ['thi', 'thi-2'],
   )
+})
+
+test('từ vựng: chủ đề con (### không có trường) + từ ####, gộp bộ thẻ trùng tên giữa các file, trường definition', () => {
+  const head = '# 📗 Thông dụng\n## 1000 common words\n> 1000 từ thông dụng\n'
+  const files = [
+    {
+      name: 'vocab/1000/01-gia-dinh.md',
+      text: `${head}### 👨‍👩‍👧 Gia đình\n#### father\n- ipa: /ˈfɑːðər/\n- type: Danh từ\n- meaning: bố\n- definition: A male parent.\n- example: My father helped me.\n#### mother\n- meaning: mẹ`,
+    },
+    { name: 'vocab/1000/02-truong-hoc.md', text: `${head}### 🏫 Trường học\n` },
+    { name: 'vocab/1000/03-du-lich.md', text: `${head}### Du lịch\n### trip\n- meaning: chuyến đi` },
+  ]
+  const { categories, topics, subtopics, words, nodes, warnings } = parseVocabFiles(files)
+  assert.deepEqual(warnings, [])
+  assert.equal(categories.length, 1)
+  assert.equal(topics.length, 1, '3 file cùng "## 1000 common words" gộp thành 1 bộ thẻ')
+  const [deck] = topics
+  assert.equal(deck.description, '1000 từ thông dụng')
+  assert.deepEqual(
+    deck.subtopics.map((s) => [s.icon, s.title, s.words.map((w) => w.id)]),
+    [
+      ['👨‍👩‍👧', 'Gia đình', ['father', 'mother']],
+      ['🏫', 'Trường học', []],
+      ['', 'Du lịch', ['trip']],
+    ],
+    '### có trường "- meaning" là từ (trip), không phải chủ đề',
+  )
+  assert.equal(subtopics.length, 3)
+  assert.deepEqual(
+    deck.words.map((w) => w.id),
+    ['father', 'mother', 'trip'],
+  )
+  assert.equal(words[0].definition, 'A male parent.')
+  assert.equal(words[0].type, 'Danh từ')
+  assert.equal(words[0].subtopicId, deck.subtopics[0].id)
+  assert.equal(nodes.get(deck.subtopics[1].id).kind, 'subtopic')
+  assert.equal(nodes.get(deck.subtopics[1].id).parent, deck)
 })

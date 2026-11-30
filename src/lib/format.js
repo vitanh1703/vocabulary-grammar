@@ -1,5 +1,5 @@
 /** Định dạng văn bản & nhãn hiển thị. Hàm trả HTML luôn escape trước nên an toàn với nội dung Markdown. */
-import { daysBetween } from './store'
+import { daysBetween } from './store.js' // có đuôi .js để chạy được cả trong test Node
 
 const ESC_MAP = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }
 
@@ -112,15 +112,21 @@ const TYPES = {
   'phrasal verb': ['phr v', 'cụm động từ'],
   idiom: ['idiom', 'thành ngữ'],
 }
-const TYPE_ALIAS = Object.fromEntries(Object.entries(TYPES).map(([k, [abbr]]) => [abbr, k]))
+// Nhận cả viết tắt (n, adj) lẫn tên tiếng Việt (Danh từ, Cụm từ) — tiện khi dán dữ liệu từ nơi khác
+const TYPE_ALIAS = Object.fromEntries(
+  Object.entries(TYPES).flatMap(([k, [abbr, vi]]) => [
+    [abbr, k],
+    [vi, k],
+  ]),
+)
 
-/** "noun, verb" → "danh từ (n) · động từ (v)"; giá trị lạ giữ nguyên. */
+/** "noun, verb" / "Danh từ" → "danh từ (n) · động từ (v)"; giá trị lạ giữ nguyên. */
 export function typeLabel(raw = '') {
   return String(raw)
     .split(/\s*[,/;]\s*/)
     .filter(Boolean)
     .map((part) => {
-      const key = part.toLowerCase().replace(/[().]/g, '').trim()
+      const key = part.normalize('NFC').toLowerCase().replace(/[().]/g, '').trim()
       const hit = TYPES[key] || TYPES[TYPE_ALIAS[key]]
       return hit ? `${hit[1]} (${hit[0]})` : part
     })
